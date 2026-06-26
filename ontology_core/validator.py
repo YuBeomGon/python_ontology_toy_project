@@ -23,6 +23,14 @@ def validate(graph: OntologyGraph, schema: SchemaRegistry) -> list[ValidationIss
     return issues
 
 
+def _type_index(graph: OntologyGraph) -> dict[str, set[str]]:
+    # 각 entity가 명시적으로 가진 type(class) 집합. domain/range 검사가 공유한다.
+    index: dict[str, set[str]] = {}
+    for fact in graph.query(predicate="type"):
+        index.setdefault(fact.subject, set()).add(fact.object)
+    return index
+
+
 def _check_unknown_relations(
     graph: OntologyGraph, schema: SchemaRegistry
 ) -> list[ValidationIssue]:
@@ -70,8 +78,41 @@ def _check_unknown_classes(
     return issues
 
 
+def _check_domain(graph: OntologyGraph, schema: SchemaRegistry) -> list[ValidationIssue]:
+    # domain relation의 subject type이 relation domain과 subclass 호환되는지 검사한다.
+    # type 정보가 없는 subject는 판단하지 않는다(skip). built-in predicate는 제외한다.
+    issues: list[ValidationIssue] = []
+    types = _type_index(graph)
+    for fact in graph.query():
+        if fact.predicate in BUILTIN_PREDICATES:
+            continue
+        rel = schema.get_relation(fact.predicate)
+        if rel is None or rel.domain is None:
+            continue
+        subj_types = types.get(fact.subject)
+        if not subj_types:
+            continue
+        if any(schema.is_subclass_of(t, rel.domain) for t in subj_types):
+            continue
+        issues.append(
+            ValidationIssue(
+                severity="error",
+                code="DOMAIN_MISMATCH",
+                message=(
+                    f"relation '{fact.predicate}'의 domain={rel.domain}과 "
+                    f"subject type({sorted(subj_types)})이 호환되지 않습니다."
+                ),
+                subject=fact.subject,
+                predicate=fact.predicate,
+                object=fact.object,
+            )
+        )
+    return issues
+
+
 # 실행할 검사 목록. WBS-6.2 이후 개별 check 함수가 여기에 등록된다.
 _CHECKS: list[Check] = [
     _check_unknown_relations,
     _check_unknown_classes,
+    _check_domain,
 ]

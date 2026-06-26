@@ -194,7 +194,7 @@ python_ontology_toy_project/
 | WBS-6.1 | validator entrypoint 구현 | `ontology_core/validator.py` | WBS-5.1, WBS-5.2 | `validate(graph, schema)`가 `list[ValidationIssue]`를 반환한다. | Done |
 | WBS-6.2 | unknown relation validation | `ontology_core/validator.py` | WBS-6.1 | `installedAt` 같은 미등록 relation을 검출한다. | Done |
 | WBS-6.3 | unknown class validation | `ontology_core/validator.py` | WBS-6.1 | `type` fact의 object가 미등록 class일 때 issue를 반환한다. | Done |
-| WBS-6.4 | domain validation | `ontology_core/validator.py` | WBS-4.4, WBS-6.1 | subject type이 relation domain과 호환되는지 검증한다. | Planned |
+| WBS-6.4 | domain validation | `ontology_core/validator.py` | WBS-4.4, WBS-6.1 | subject type이 relation domain과 호환되는지 검증한다. | Done |
 | WBS-6.5 | range validation | `ontology_core/validator.py` | WBS-4.4, WBS-6.1 | iri object type이 relation range와 호환되는지 검증한다. | Planned |
 | WBS-6.6 | required relation validation | `ontology_core/validator.py` | WBS-4.5, WBS-6.1 | `S_ORPHAN`의 `installedOn` 누락을 검출한다. | Planned |
 | WBS-6.7 | enum validation | `ontology_core/validator.py` | WBS-4.5, WBS-6.1 | sensor unit과 alarm severity allowed values를 검증한다. | Planned |
