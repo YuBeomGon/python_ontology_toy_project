@@ -1,0 +1,181 @@
+classes:
+  Thing:
+    description: Top concept.
+  Asset:
+    parent: Thing
+  Factory:
+    parent: Asset
+  Area:
+    parent: Asset
+  ProductionLine:
+    parent: Asset
+  Unit:
+    parent: Asset
+  Equipment:
+    parent: Asset
+  Reactor:
+    parent: Equipment
+  Pump:
+    parent: Equipment
+  Valve:
+    parent: Equipment
+  Tank:
+    parent: Equipment
+  HeatExchanger:
+    parent: Equipment
+  Sensor:
+    parent: Asset
+  TemperatureSensor:
+    parent: Sensor
+  PressureSensor:
+    parent: Sensor
+  FlowSensor:
+    parent: Sensor
+  VibrationSensor:
+    parent: Sensor
+  ProcessVariable:
+    parent: Thing
+  TemperatureVariable:
+    parent: ProcessVariable
+  PressureVariable:
+    parent: ProcessVariable
+  FlowVariable:
+    parent: ProcessVariable
+  VibrationVariable:
+    parent: ProcessVariable
+  Event:
+    parent: Thing
+  Alarm:
+    parent: Event
+  FaultMode:
+    parent: Thing
+  MaintenanceAction:
+    parent: Thing
+  Material:
+    parent: Thing
+  Product:
+    parent: Thing
+  Procedure:
+    parent: Thing
+
+relations:
+  type:
+    domain: Thing
+    range: Thing
+    description: Instance type assertion.
+  subClassOf:
+    domain: Thing
+    range: Thing
+  partOf:
+    domain: Asset
+    range: Asset
+    transitive: true
+    inverse_of: hasPart
+  hasPart:
+    domain: Asset
+    range: Asset
+    inverse_of: partOf
+  locatedIn:
+    domain: Asset
+    range: Area
+  installedOn:
+    domain: Sensor
+    range: Equipment
+    inverse_of: hasSensor
+  hasSensor:
+    domain: Equipment
+    range: Sensor
+    inverse_of: installedOn
+  observes:
+    domain: Sensor
+    range: ProcessVariable
+  hasVariable:
+    domain: Equipment
+    range: ProcessVariable
+  hasUnit:
+    domain: Thing
+    range: Thing
+  hasTag:
+    domain: Thing
+    range: Thing
+  hasDescription:
+    domain: Thing
+    range: Thing
+  upstreamOf:
+    domain: Equipment
+    range: Equipment
+    inverse_of: downstreamOf
+  downstreamOf:
+    domain: Equipment
+    range: Equipment
+    inverse_of: upstreamOf
+  connectedTo:
+    domain: Equipment
+    range: Equipment
+    symmetric: true
+  indicates:
+    domain: Alarm
+    range: FaultMode
+  affects:
+    domain: FaultMode
+    range: Equipment
+  relatedFaultMode:
+    domain: Thing
+    range: FaultMode
+  mitigatedBy:
+    domain: FaultMode
+    range: MaintenanceAction
+  hasSeverity:
+    domain: Event
+    range: Thing
+  hasThresholdHigh:
+    domain: Sensor
+    range: Thing
+  hasThresholdLow:
+    domain: Sensor
+    range: Thing
+
+constraints:
+  required_relations:
+    - target_class: Sensor
+      predicate: installedOn
+      min_count: 1
+    - target_class: Sensor
+      predicate: observes
+      min_count: 1
+    - target_class: Sensor
+      predicate: hasUnit
+      min_count: 1
+    - target_class: Equipment
+      predicate: partOf
+      min_count: 1
+  enum_values:
+    - target_class: Sensor
+      predicate: hasUnit
+      allowed_values:
+        - Celsius
+        - bar
+        - L_per_min
+        - mm_per_sec
+        - percent
+        - rpm
+    - target_class: Alarm
+      predicate: hasSeverity
+      allowed_values:
+        - Low
+        - Medium
+        - High
+        - Critical
+  compatibility_rules:
+    - subject_class: TemperatureSensor
+      predicate: observes
+      object_class: TemperatureVariable
+    - subject_class: PressureSensor
+      predicate: observes
+      object_class: PressureVariable
+    - subject_class: FlowSensor
+      predicate: observes
+      object_class: FlowVariable
+    - subject_class: VibrationSensor
+      predicate: observes
+      object_class: VibrationVariable

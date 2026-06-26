@@ -1,0 +1,5 @@
+{
+  "factory_triples_rows_without_header": 1242,
+  "bad_triples_rows_without_header": 20,
+  "notes": "Rows are simple triple-like facts for the Python ontology toy engine."
+}
