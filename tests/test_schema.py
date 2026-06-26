@@ -60,6 +60,15 @@ def test_is_subclass_of() -> None:
     assert reg.is_subclass_of("Thing", "Asset") is False
 
 
+def test_get_all_superclasses_is_cycle_safe() -> None:
+    # parent_ids에 cycle(A->B->A)이 있어도 무한 루프 없이 종료해야 한다.
+    reg = SchemaRegistry()
+    reg.add_class(ClassDef(id="A", parent_ids=frozenset({"B"})))
+    reg.add_class(ClassDef(id="B", parent_ids=frozenset({"A"})))
+    assert reg.get_all_superclasses("A") == {"A", "B"}
+    assert reg.is_subclass_of("A", "B") is True
+
+
 def test_constraint_registry() -> None:
     reg = SchemaRegistry()
     reg.add_required_relation(RequiredRelationConstraint("Sensor", "installedOn"))
