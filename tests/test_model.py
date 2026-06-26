@@ -102,3 +102,11 @@ def test_constraints_are_frozen() -> None:
     rc = RequiredRelationConstraint(target_class="Sensor", predicate="observes")
     with pytest.raises(dataclasses.FrozenInstanceError):
         rc.min_count = 2
+
+
+def test_builtin_predicates_policy() -> None:
+    from ontology_core.model import BUILTIN_PREDICATES
+
+    assert "type" in BUILTIN_PREDICATES
+    assert "subClassOf" in BUILTIN_PREDICATES
+    assert isinstance(BUILTIN_PREDICATES, frozenset)

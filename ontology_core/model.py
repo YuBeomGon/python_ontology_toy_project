@@ -6,6 +6,10 @@ ontology_core/model.py
 
 from dataclasses import dataclass
 
+# 구조적(built-in) predicate 정책. 도메인 relation이 아니라 graph 구조를 표현한다.
+# validator는 unknown-relation 검사에서 이들을 제외하고, reasoner는 type/subClassOf 추론에 사용한다.
+BUILTIN_PREDICATES: frozenset[str] = frozenset({"type", "subClassOf", "domain", "range"})
+
 
 @dataclass(frozen=True)
 class ClassDef:
