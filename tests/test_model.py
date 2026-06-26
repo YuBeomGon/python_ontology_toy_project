@@ -110,3 +110,15 @@ def test_builtin_predicates_policy() -> None:
     assert "type" in BUILTIN_PREDICATES
     assert "subClassOf" in BUILTIN_PREDICATES
     assert isinstance(BUILTIN_PREDICATES, frozenset)
+
+
+def test_remaining_dtos_support_value_equality() -> None:
+    assert ValidationIssue("error", "C", "m") == ValidationIssue("error", "C", "m")
+    req = RequiredRelationConstraint("Sensor", "observes")
+    assert req == RequiredRelationConstraint("Sensor", "observes")
+    allowed = AllowedObjectClassConstraint("A", "p", "B")
+    assert allowed == AllowedObjectClassConstraint("A", "p", "B")
+    units = frozenset({"Celsius", "bar"})
+    assert EnumValueConstraint("Sensor", "hasUnit", units) == EnumValueConstraint(
+        "Sensor", "hasUnit", units
+    )
