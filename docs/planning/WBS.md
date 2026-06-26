@@ -196,7 +196,7 @@ python_ontology_toy_project/
 | WBS-6.3 | unknown class validation | `ontology_core/validator.py` | WBS-6.1 | `type` fact의 object가 미등록 class일 때 issue를 반환한다. | Done |
 | WBS-6.4 | domain validation | `ontology_core/validator.py` | WBS-4.4, WBS-6.1 | subject type이 relation domain과 호환되는지 검증한다. | Done |
 | WBS-6.5 | range validation | `ontology_core/validator.py` | WBS-4.4, WBS-6.1 | iri object type이 relation range와 호환되는지 검증한다. | Done |
-| WBS-6.6 | required relation validation | `ontology_core/validator.py` | WBS-4.5, WBS-6.1 | `S_ORPHAN`의 `installedOn` 누락을 검출한다. | Planned |
+| WBS-6.6 | required relation validation | `ontology_core/validator.py` | WBS-4.5, WBS-6.1 | `S_ORPHAN`의 `installedOn` 누락을 검출한다. | Done |
 | WBS-6.7 | enum validation | `ontology_core/validator.py` | WBS-4.5, WBS-6.1 | sensor unit과 alarm severity allowed values를 검증한다. | Planned |
 | WBS-6.8 | compatibility validation | `ontology_core/validator.py` | WBS-4.5, WBS-6.1 | `TemperatureSensor observes PressureVariable`을 검출한다. | Planned |
 | WBS-6.9 | validator unit test 작성 | `tests/test_validator.py` | WBS-6.2 | bad triples의 의도 오류 5종을 코드별로 검증한다. | Planned |

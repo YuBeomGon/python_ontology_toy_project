@@ -4,7 +4,7 @@ validator 단위 테스트 (WBS-6).
 """
 
 from ontology_core.graph import OntologyGraph
-from ontology_core.model import ClassDef, RelationDef
+from ontology_core.model import ClassDef, RelationDef, RequiredRelationConstraint
 from ontology_core.schema import SchemaRegistry
 from ontology_core.validator import validate
 
@@ -77,3 +77,19 @@ def test_range_mismatch_is_warning() -> None:
     assert rng[0].object == "X1"
     # range 위반은 정상 데이터에서도 관용되는 soft 위반이므로 warning으로 둔다(SSOT: 정상 error 0).
     assert rng[0].severity == "warning"
+
+
+def test_required_relation_missing_detected() -> None:
+    schema = SchemaRegistry()
+    schema.add_class(ClassDef(id="Sensor"))
+    schema.add_class(ClassDef(id="TemperatureSensor", parent_ids=frozenset({"Sensor"})))
+    schema.add_required_relation(RequiredRelationConstraint("Sensor", "installedOn"))
+    graph = OntologyGraph()
+    graph.add_fact("T_OK", "type", "TemperatureSensor")
+    graph.add_fact("T_OK", "installedOn", "R1")  # 적격
+    graph.add_fact("S_ORPHAN", "type", "TemperatureSensor")  # installedOn 없음 → 위반
+    req = [i for i in validate(graph, schema) if i.code == "REQUIRED_MISSING"]
+    assert len(req) == 1
+    assert req[0].subject == "S_ORPHAN"
+    assert req[0].predicate == "installedOn"
+    assert req[0].severity == "error"

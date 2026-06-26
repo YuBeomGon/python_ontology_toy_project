@@ -145,10 +145,39 @@ def _check_range(graph: OntologyGraph, schema: SchemaRegistry) -> list[Validatio
     return issues
 
 
+def _check_required_relations(
+    graph: OntologyGraph, schema: SchemaRegistry
+) -> list[ValidationIssue]:
+    # target_class 인스턴스가 필수 relation을 min_count개 이상 갖는지 검사한다.
+    issues: list[ValidationIssue] = []
+    types = _type_index(graph)
+    for constraint in schema.required_relations:
+        for subject, subj_types in types.items():
+            if not any(schema.is_subclass_of(t, constraint.target_class) for t in subj_types):
+                continue
+            if len(graph.objects(subject, constraint.predicate)) >= constraint.min_count:
+                continue
+            issues.append(
+                ValidationIssue(
+                    severity="error",
+                    code="REQUIRED_MISSING",
+                    message=(
+                        f"required relation '{constraint.predicate}'이(가) "
+                        f"'{subject}'({constraint.target_class})에 "
+                        f"최소 {constraint.min_count}개 필요합니다."
+                    ),
+                    subject=subject,
+                    predicate=constraint.predicate,
+                )
+            )
+    return issues
+
+
 # 실행할 검사 목록. WBS-6.2 이후 개별 check 함수가 여기에 등록된다.
 _CHECKS: list[Check] = [
     _check_unknown_relations,
     _check_unknown_classes,
     _check_domain,
     _check_range,
+    _check_required_relations,
 ]
