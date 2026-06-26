@@ -1,7 +1,8 @@
 """
 ontology_core/graph.py
-in-memory triple graph. fact 추가(add_fact/add_facts)와 pattern query를 제공한다.
-인덱스 기반 조회(objects/subjects/has_fact)와 제거는 후속 작업에서 확장한다.
+in-memory triple graph. fact 추가(add_fact/add_facts), pattern query,
+그리고 spo/pos 인덱스 기반 조회(objects/subjects/has_fact)를 제공한다.
+fact 제거는 후속 작업에서 확장한다.
 """
 
 from collections.abc import Iterable
@@ -10,10 +11,13 @@ from ontology_core.model import Fact
 
 
 class OntologyGraph:
-    """triple(fact) 저장소. 동일 fact는 set으로 중복 제거된다."""
+    """triple(fact) 저장소. 동일 fact는 중복 제거되고, spo/pos 인덱스로 빠르게 조회한다."""
 
     def __init__(self) -> None:
         self._facts: set[Fact] = set()
+        # (subject, predicate) -> objects, (predicate, object) -> subjects
+        self._spo: dict[tuple[str, str], set[str]] = {}
+        self._pos: dict[tuple[str, str], set[str]] = {}
 
     def add_fact(
         self,
@@ -24,7 +28,7 @@ class OntologyGraph:
         source: str | None = None,
     ) -> None:
         # object_ 인자는 Fact.object 필드로 저장한다(예약어 충돌 회피용 명명).
-        self._facts.add(
+        self._store(
             Fact(
                 subject=subject,
                 predicate=predicate,
@@ -35,7 +39,16 @@ class OntologyGraph:
         )
 
     def add_facts(self, facts: Iterable[Fact]) -> None:
-        self._facts.update(facts)
+        for fact in facts:
+            self._store(fact)
+
+    def _store(self, fact: Fact) -> None:
+        # 이미 동일 fact가 있으면 인덱스를 다시 갱신하지 않는다.
+        if fact in self._facts:
+            return
+        self._facts.add(fact)
+        self._spo.setdefault((fact.subject, fact.predicate), set()).add(fact.object)
+        self._pos.setdefault((fact.predicate, fact.object), set()).add(fact.subject)
 
     def query(
         self,
@@ -54,3 +67,13 @@ class OntologyGraph:
                 continue
             result.append(fact)
         return result
+
+    def objects(self, subject: str, predicate: str) -> set[str]:
+        # 호출자가 내부 인덱스를 변형하지 못하도록 복사본을 반환한다.
+        return set(self._spo.get((subject, predicate), set()))
+
+    def subjects(self, predicate: str, object_: str) -> set[str]:
+        return set(self._pos.get((predicate, object_), set()))
+
+    def has_fact(self, subject: str, predicate: str, object_: str) -> bool:
+        return object_ in self._spo.get((subject, predicate), set())

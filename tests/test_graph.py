@@ -38,3 +38,36 @@ def test_duplicate_facts_deduplicated() -> None:
     g.add_fact("T101", "installedOn", "Reactor_01")
     g.add_fact("T101", "installedOn", "Reactor_01")
     assert len(g.query()) == 1
+
+
+def test_objects_index() -> None:
+    g = OntologyGraph()
+    g.add_fact("T101", "observes", "V1")
+    g.add_fact("T101", "observes", "V2")
+    g.add_fact("T101", "installedOn", "R1")
+    assert g.objects("T101", "observes") == {"V1", "V2"}
+    assert g.objects("T101", "installedOn") == {"R1"}
+    assert g.objects("T101", "missing") == set()
+
+
+def test_subjects_index() -> None:
+    g = OntologyGraph()
+    g.add_fact("T101", "installedOn", "Reactor_01")
+    g.add_fact("T102", "installedOn", "Reactor_01")
+    assert g.subjects("installedOn", "Reactor_01") == {"T101", "T102"}
+    assert g.subjects("installedOn", "missing") == set()
+
+
+def test_has_fact() -> None:
+    g = OntologyGraph()
+    g.add_fact("T101", "installedOn", "Reactor_01")
+    assert g.has_fact("T101", "installedOn", "Reactor_01") is True
+    assert g.has_fact("T101", "installedOn", "Reactor_99") is False
+
+
+def test_objects_returns_defensive_copy() -> None:
+    g = OntologyGraph()
+    g.add_fact("T101", "observes", "V1")
+    objs = g.objects("T101", "observes")
+    objs.add("MUTATED")
+    assert g.objects("T101", "observes") == {"V1"}
