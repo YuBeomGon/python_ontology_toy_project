@@ -96,3 +96,15 @@ def test_inference_source_policy() -> None:
         "inferred:transitive",
         "inferred:symmetric",
     }
+
+
+def test_infer_does_not_duplicate_existing_facts() -> None:
+    # entrypoint는 graph에 이미 있는 triple을 다시 추론하지 않는다.
+    schema = SchemaRegistry()
+    schema.add_relation(
+        RelationDef(id="connectedTo", domain="Asset", range="Asset", symmetric=True)
+    )
+    graph = OntologyGraph()
+    graph.add_fact("X", "connectedTo", "Y")
+    graph.add_fact("Y", "connectedTo", "X")  # 양방향이 이미 존재 → 새로 추론할 것 없음
+    assert infer(graph, schema) == []
