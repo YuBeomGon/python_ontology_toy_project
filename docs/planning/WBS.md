@@ -171,7 +171,7 @@ python_ontology_toy_project/
 
 | ID | 작업 | 산출물 | 의존성 | 완료 기준 | 상태 |
 | --- | --- | --- | --- | --- | --- |
-| WBS-4.1 | class registry 구현 | `ontology_core/schema.py` | WBS-2.1 | class 추가와 lookup이 가능하다. | Planned |
+| WBS-4.1 | class registry 구현 | `ontology_core/schema.py` | WBS-2.1 | class 추가와 lookup이 가능하다. | Done |
 | WBS-4.2 | relation registry 구현 | `ontology_core/schema.py` | WBS-2.1 | relation 추가와 lookup이 가능하다. | Planned |
 | WBS-4.3 | superclass closure 구현 | `ontology_core/schema.py` | WBS-4.1 | `TemperatureSensor -> Sensor -> Asset -> Thing` 관계를 확인할 수 있다. | Planned |
 | WBS-4.4 | subclass check 구현 | `ontology_core/schema.py` | WBS-4.3 | `is_subclass_of(child, parent)`가 자기 자신과 상위 class를 처리한다. | Planned |
