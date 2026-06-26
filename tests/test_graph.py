@@ -1,0 +1,40 @@
+"""
+tests/test_graph.py
+OntologyGraph 단위 테스트 (WBS-3.1: add_fact, add_facts, query).
+"""
+
+from ontology_core.graph import OntologyGraph
+from ontology_core.model import Fact
+
+
+def test_add_fact_and_query_all() -> None:
+    g = OntologyGraph()
+    g.add_fact("T101", "installedOn", "Reactor_01")
+    facts = g.query()
+    assert len(facts) == 1
+    assert facts[0] == Fact("T101", "installedOn", "Reactor_01")
+
+
+def test_add_facts_bulk() -> None:
+    g = OntologyGraph()
+    g.add_facts([Fact("a", "p", "b"), Fact("c", "p", "d")])
+    assert len(g.query()) == 2
+
+
+def test_query_pattern_filters() -> None:
+    g = OntologyGraph()
+    g.add_fact("T101", "installedOn", "Reactor_01")
+    g.add_fact("T101", "observes", "Reactor_01_Temperature")
+    g.add_fact("T102", "installedOn", "Reactor_02")
+    assert len(g.query(subject="T101")) == 2
+    assert len(g.query(predicate="installedOn")) == 2
+    matches = g.query(subject="T101", predicate="observes")
+    assert len(matches) == 1
+    assert matches[0].object == "Reactor_01_Temperature"
+
+
+def test_duplicate_facts_deduplicated() -> None:
+    g = OntologyGraph()
+    g.add_fact("T101", "installedOn", "Reactor_01")
+    g.add_fact("T101", "installedOn", "Reactor_01")
+    assert len(g.query()) == 1
