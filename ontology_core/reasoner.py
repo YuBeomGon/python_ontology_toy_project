@@ -1,0 +1,33 @@
+"""
+ontology_core/reasoner.py
+materialization 방식 reasoner. infer()는 등록된 추론 규칙을 실행해
+graph에 아직 없는 새 triple만 모아 반환한다(호출자가 add_facts로 graph에 반영).
+개별 규칙(subclass/inverse/transitive/symmetric)은 후속 작업에서 _RULES에 등록한다.
+"""
+
+from collections.abc import Callable
+
+from ontology_core.graph import OntologyGraph
+from ontology_core.model import Fact
+from ontology_core.schema import SchemaRegistry
+
+# 각 rule은 (graph, schema)를 받아 추론된 Fact 목록을 반환한다.
+Rule = Callable[[OntologyGraph, SchemaRegistry], list[Fact]]
+
+
+def infer(graph: OntologyGraph, schema: SchemaRegistry) -> list[Fact]:
+    # 등록된 규칙을 실행하고, graph에 이미 있는 triple 및 규칙 간 중복은 제외한 새 fact만 반환한다.
+    inferred: list[Fact] = []
+    seen: set[tuple[str, str, str]] = set()
+    for rule in _RULES:
+        for fact in rule(graph, schema):
+            key = (fact.subject, fact.predicate, fact.object)
+            if key in seen or graph.has_fact(*key):
+                continue
+            seen.add(key)
+            inferred.append(fact)
+    return inferred
+
+
+# 실행할 추론 규칙. WBS-7.2 이후 개별 rule이 여기에 등록된다.
+_RULES: list[Rule] = []
