@@ -173,6 +173,33 @@ def _check_required_relations(
     return issues
 
 
+def _check_enum_values(graph: OntologyGraph, schema: SchemaRegistry) -> list[ValidationIssue]:
+    # target_class 인스턴스의 predicate 값이 allowed_values 안에 있는지 검사한다.
+    issues: list[ValidationIssue] = []
+    types = _type_index(graph)
+    for constraint in schema.enum_values:
+        for subject, subj_types in types.items():
+            if not any(schema.is_subclass_of(t, constraint.target_class) for t in subj_types):
+                continue
+            for value in graph.objects(subject, constraint.predicate):
+                if value in constraint.allowed_values:
+                    continue
+                issues.append(
+                    ValidationIssue(
+                        severity="error",
+                        code="ENUM_VIOLATION",
+                        message=(
+                            f"'{subject}'의 '{constraint.predicate}' 값 "
+                            f"'{value}'은(는) 허용값이 아닙니다."
+                        ),
+                        subject=subject,
+                        predicate=constraint.predicate,
+                        object=value,
+                    )
+                )
+    return issues
+
+
 # 실행할 검사 목록. WBS-6.2 이후 개별 check 함수가 여기에 등록된다.
 _CHECKS: list[Check] = [
     _check_unknown_relations,
@@ -180,4 +207,5 @@ _CHECKS: list[Check] = [
     _check_domain,
     _check_range,
     _check_required_relations,
+    _check_enum_values,
 ]

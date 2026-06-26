@@ -4,7 +4,12 @@ validator 단위 테스트 (WBS-6).
 """
 
 from ontology_core.graph import OntologyGraph
-from ontology_core.model import ClassDef, RelationDef, RequiredRelationConstraint
+from ontology_core.model import (
+    ClassDef,
+    EnumValueConstraint,
+    RelationDef,
+    RequiredRelationConstraint,
+)
 from ontology_core.schema import SchemaRegistry
 from ontology_core.validator import validate
 
@@ -93,3 +98,21 @@ def test_required_relation_missing_detected() -> None:
     assert req[0].subject == "S_ORPHAN"
     assert req[0].predicate == "installedOn"
     assert req[0].severity == "error"
+
+
+def test_enum_violation_detected() -> None:
+    schema = SchemaRegistry()
+    schema.add_class(ClassDef(id="Alarm"))
+    schema.add_enum_value(
+        EnumValueConstraint("Alarm", "hasSeverity", frozenset({"Low", "High", "Critical"}))
+    )
+    graph = OntologyGraph()
+    graph.add_fact("A_OK", "type", "Alarm")
+    graph.add_fact("A_OK", "hasSeverity", "High")  # 허용값
+    graph.add_fact("A_BAD", "type", "Alarm")
+    graph.add_fact("A_BAD", "hasSeverity", "Criticality999")  # 허용값 아님 → 위반
+    enum = [i for i in validate(graph, schema) if i.code == "ENUM_VIOLATION"]
+    assert len(enum) == 1
+    assert enum[0].subject == "A_BAD"
+    assert enum[0].object == "Criticality999"
+    assert enum[0].severity == "error"
