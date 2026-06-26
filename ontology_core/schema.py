@@ -38,6 +38,12 @@ class SchemaRegistry:
             to_visit.extend(self._parent_ids(current))
         return result
 
+    def is_subclass_of(self, child: str, parent: str) -> bool:
+        # 자기 자신도 subclass로 본다(reflexive). 그 외에는 상위 class 집합으로 판정한다.
+        if child == parent:
+            return True
+        return parent in self.get_all_superclasses(child)
+
     def _parent_ids(self, class_id: str) -> frozenset[str]:
         class_def = self.classes.get(class_id)
         return class_def.parent_ids if class_def is not None else frozenset()

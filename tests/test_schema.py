@@ -39,3 +39,16 @@ def test_get_all_superclasses() -> None:
     assert reg.get_all_superclasses("TemperatureSensor") == {"Sensor", "Asset", "Thing"}
     assert reg.get_all_superclasses("Thing") == set()
     assert reg.get_all_superclasses("Unknown") == set()
+
+
+def test_is_subclass_of() -> None:
+    reg = SchemaRegistry()
+    reg.add_class(ClassDef(id="Thing"))
+    reg.add_class(ClassDef(id="Asset", parent_ids=frozenset({"Thing"})))
+    reg.add_class(ClassDef(id="Sensor", parent_ids=frozenset({"Asset"})))
+    reg.add_class(ClassDef(id="TemperatureSensor", parent_ids=frozenset({"Sensor"})))
+    assert reg.is_subclass_of("TemperatureSensor", "Sensor") is True
+    assert reg.is_subclass_of("TemperatureSensor", "Thing") is True
+    assert reg.is_subclass_of("TemperatureSensor", "TemperatureSensor") is True
+    assert reg.is_subclass_of("Sensor", "TemperatureSensor") is False
+    assert reg.is_subclass_of("Thing", "Asset") is False
