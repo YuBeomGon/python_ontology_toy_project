@@ -94,7 +94,6 @@ def test_transitive_relation_inference() -> None:
     assert "Factory_01" in graph.objects("Reactor_A01", "partOf")
 
 
-@XFAIL
 def test_symmetric_relation_inference() -> None:
     from ontology_core.loader import load_facts, load_schema
     from ontology_core.reasoner import infer

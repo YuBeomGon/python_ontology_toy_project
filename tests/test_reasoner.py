@@ -56,3 +56,14 @@ def test_transitive_relation_inference() -> None:
     assert graph.has_fact("Pump", "partOf", "Line")
     assert graph.has_fact("Pump", "partOf", "Factory")
     assert graph.has_fact("Unit", "partOf", "Factory")
+
+
+def test_symmetric_relation_inference() -> None:
+    schema = SchemaRegistry()
+    schema.add_relation(
+        RelationDef(id="connectedTo", domain="Equipment", range="Equipment", symmetric=True)
+    )
+    graph = OntologyGraph()
+    graph.add_fact("Pump", "connectedTo", "Valve")
+    graph.add_facts(infer(graph, schema))
+    assert graph.has_fact("Valve", "connectedTo", "Pump")

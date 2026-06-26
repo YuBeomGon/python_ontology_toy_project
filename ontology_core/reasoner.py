@@ -103,9 +103,31 @@ def _reachable(start: str, edges: dict[str, set[str]]) -> set[str]:
     return result
 
 
+def _infer_symmetric_relations(graph: OntologyGraph, schema: SchemaRegistry) -> list[Fact]:
+    # symmetric relation 'S P O'에서 역방향 'O P S'를 추론한다(iri object만 대상).
+    inferred: list[Fact] = []
+    for fact in graph.query():
+        if fact.object_type != "iri":
+            continue
+        rel = schema.get_relation(fact.predicate)
+        if rel is None or not rel.symmetric:
+            continue
+        inferred.append(
+            Fact(
+                subject=fact.object,
+                predicate=fact.predicate,
+                object=fact.subject,
+                object_type="iri",
+                source="inferred:symmetric",
+            )
+        )
+    return inferred
+
+
 # 실행할 추론 규칙. WBS-7.2 이후 개별 rule이 여기에 등록된다.
 _RULES: list[Rule] = [
     _infer_subclass_types,
     _infer_inverse_relations,
     _infer_transitive_relations,
+    _infer_symmetric_relations,
 ]
