@@ -153,7 +153,7 @@ python_ontology_toy_project/
 
 | ID | 작업 | 산출물 | 의존성 | 완료 기준 | 상태 |
 | --- | --- | --- | --- | --- | --- |
-| WBS-2.1 | ontology DTO 정의 | `ontology_core/model.py` | WBS-1.2 | `ClassDef`, `RelationDef`, `Fact`, `ValidationIssue`가 frozen dataclass로 정의된다. | Planned |
+| WBS-2.1 | ontology DTO 정의 | `ontology_core/model.py` | WBS-1.2 | `ClassDef`, `RelationDef`, `Fact`, `ValidationIssue`가 frozen dataclass로 정의된다. | Done |
 | WBS-2.2 | constraint DTO 정의 | `ontology_core/model.py` | WBS-2.1 | required relation, enum value, compatibility rule을 표현할 수 있다. | Planned |
 | WBS-2.3 | built-in predicate 정책 정의 | `ontology_core/model.py` 또는 `ontology_core/schema.py` | WBS-2.1 | `type`, `subClassOf` 처리 정책이 validator와 reasoner에서 공유된다. | Planned |
 | WBS-2.4 | model unit test 작성 | `tests/test_model.py` | WBS-2.1 | dataclass equality, immutability, 기본값 테스트가 통과한다. | Planned |
