@@ -3,7 +3,13 @@ tests/test_schema.py
 SchemaRegistry 단위 테스트 (WBS-4).
 """
 
-from ontology_core.model import ClassDef, RelationDef
+from ontology_core.model import (
+    AllowedObjectClassConstraint,
+    ClassDef,
+    EnumValueConstraint,
+    RelationDef,
+    RequiredRelationConstraint,
+)
 from ontology_core.schema import SchemaRegistry
 
 
@@ -52,3 +58,16 @@ def test_is_subclass_of() -> None:
     assert reg.is_subclass_of("TemperatureSensor", "TemperatureSensor") is True
     assert reg.is_subclass_of("Sensor", "TemperatureSensor") is False
     assert reg.is_subclass_of("Thing", "Asset") is False
+
+
+def test_constraint_registry() -> None:
+    reg = SchemaRegistry()
+    reg.add_required_relation(RequiredRelationConstraint("Sensor", "installedOn"))
+    enum = EnumValueConstraint("Sensor", "hasUnit", frozenset({"Celsius", "bar"}))
+    reg.add_enum_value(enum)
+    compat = AllowedObjectClassConstraint("TemperatureSensor", "observes", "TemperatureVariable")
+    reg.add_compatibility_rule(compat)
+    assert len(reg.required_relations) == 1
+    assert reg.required_relations[0].target_class == "Sensor"
+    assert "Celsius" in reg.enum_values[0].allowed_values
+    assert reg.compatibility_rules[0].object_class == "TemperatureVariable"

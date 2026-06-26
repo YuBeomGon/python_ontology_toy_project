@@ -175,7 +175,7 @@ python_ontology_toy_project/
 | WBS-4.2 | relation registry 구현 | `ontology_core/schema.py` | WBS-2.1 | relation 추가와 lookup이 가능하다. | Done |
 | WBS-4.3 | superclass closure 구현 | `ontology_core/schema.py` | WBS-4.1 | `TemperatureSensor -> Sensor -> Asset -> Thing` 관계를 확인할 수 있다. | Done |
 | WBS-4.4 | subclass check 구현 | `ontology_core/schema.py` | WBS-4.3 | `is_subclass_of(child, parent)`가 자기 자신과 상위 class를 처리한다. | Done |
-| WBS-4.5 | constraint registry 구현 | `ontology_core/schema.py` | WBS-2.2 | required/enum/compatibility constraints를 조회할 수 있다. | Planned |
+| WBS-4.5 | constraint registry 구현 | `ontology_core/schema.py` | WBS-2.2 | required/enum/compatibility constraints를 조회할 수 있다. | Done |
 | WBS-4.6 | schema unit test 작성 | `tests/test_schema.py` | WBS-4.1 | hierarchy, relation, constraint lookup 테스트가 통과한다. | Planned |
 
 ### WBS-5. Loader

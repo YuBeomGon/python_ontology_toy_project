@@ -4,7 +4,13 @@ SchemaRegistry: class/relation/constraint 정의를 등록하고 조회한다.
 class 계층(superclass closure, subclass 판정)과 constraint 조회는 후속 작업에서 확장한다.
 """
 
-from ontology_core.model import ClassDef, RelationDef
+from ontology_core.model import (
+    AllowedObjectClassConstraint,
+    ClassDef,
+    EnumValueConstraint,
+    RelationDef,
+    RequiredRelationConstraint,
+)
 
 
 class SchemaRegistry:
@@ -13,6 +19,9 @@ class SchemaRegistry:
     def __init__(self) -> None:
         self.classes: dict[str, ClassDef] = {}
         self.relations: dict[str, RelationDef] = {}
+        self.required_relations: list[RequiredRelationConstraint] = []
+        self.enum_values: list[EnumValueConstraint] = []
+        self.compatibility_rules: list[AllowedObjectClassConstraint] = []
 
     def add_class(self, class_def: ClassDef) -> None:
         self.classes[class_def.id] = class_def
@@ -25,6 +34,15 @@ class SchemaRegistry:
 
     def get_relation(self, relation_id: str) -> RelationDef | None:
         return self.relations.get(relation_id)
+
+    def add_required_relation(self, constraint: RequiredRelationConstraint) -> None:
+        self.required_relations.append(constraint)
+
+    def add_enum_value(self, constraint: EnumValueConstraint) -> None:
+        self.enum_values.append(constraint)
+
+    def add_compatibility_rule(self, constraint: AllowedObjectClassConstraint) -> None:
+        self.compatibility_rules.append(constraint)
 
     def get_all_superclasses(self, class_id: str) -> set[str]:
         # class_id의 모든 상위 class를 전이적으로 모은다(자기 자신 제외, cycle 안전).
