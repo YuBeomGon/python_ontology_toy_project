@@ -200,7 +200,7 @@ python_ontology_toy_project/
 | WBS-6.7 | enum validation | `ontology_core/validator.py` | WBS-4.5, WBS-6.1 | sensor unit과 alarm severity allowed values를 검증한다. | Done |
 | WBS-6.8 | compatibility validation | `ontology_core/validator.py` | WBS-4.5, WBS-6.1 | `TemperatureSensor observes PressureVariable`을 검출한다. | Done |
 | WBS-6.8.1 | unknown instance validation | `ontology_core/validator.py` | WBS-6.1 | 정의되지 않은 iri object 참조(design 6.1)를 검출한다. bad 데이터 5번째 오류 코드. | Done |
-| WBS-6.9 | validator unit test 작성 | `tests/test_validator.py` | WBS-6.2 | bad triples의 의도 오류 5종을 코드별로 검증한다. | Planned |
+| WBS-6.9 | validator unit test 작성 | `tests/test_validator.py` | WBS-6.2 | bad triples의 의도 오류 5종을 코드별로 검증한다. | Done |
 
 ### WBS-7. Reasoner
 

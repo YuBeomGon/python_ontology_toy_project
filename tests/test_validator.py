@@ -3,7 +3,10 @@ tests/test_validator.py
 validator 단위 테스트 (WBS-6).
 """
 
+from pathlib import Path
+
 from ontology_core.graph import OntologyGraph
+from ontology_core.loader import load_facts, load_schema
 from ontology_core.model import (
     AllowedObjectClassConstraint,
     ClassDef,
@@ -13,6 +16,8 @@ from ontology_core.model import (
 )
 from ontology_core.schema import SchemaRegistry
 from ontology_core.validator import validate
+
+DATA_DIR = Path(__file__).resolve().parents[1] / "data"
 
 
 def test_validate_returns_list() -> None:
@@ -157,3 +162,26 @@ def test_compatibility_violation_detected() -> None:
     assert compat[0].subject == "T2"
     assert compat[0].object == "V_BAD"
     assert compat[0].severity == "error"
+
+
+def test_bad_triples_detects_five_intended_error_codes() -> None:
+    # 실제 bad_triples.csv가 의도한 5종 오류를 코드별로 모두 검출하는지 검증한다(SSOT 완료기준).
+    schema = load_schema(DATA_DIR / "factory_schema.yaml")
+    graph = load_facts(DATA_DIR / "bad_triples.csv")
+    codes = {i.code for i in validate(graph, schema) if i.severity == "error"}
+    expected = {
+        "UNKNOWN_RELATION",
+        "REQUIRED_MISSING",
+        "ENUM_VIOLATION",
+        "COMPATIBILITY_VIOLATION",
+        "UNKNOWN_INSTANCE",
+    }
+    assert expected <= codes
+
+
+def test_normal_data_has_no_validation_errors() -> None:
+    # 정상 factory 데이터는 error severity issue가 0이어야 한다(range mismatch 등 warning은 허용).
+    schema = load_schema(DATA_DIR / "factory_schema.yaml")
+    graph = load_facts(DATA_DIR / "factory_triples.csv")
+    errors = [i for i in validate(graph, schema) if i.severity == "error"]
+    assert errors == []
