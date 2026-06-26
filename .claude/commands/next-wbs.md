@@ -14,7 +14,7 @@ allowed-tools: Read, Edit, Write, Bash
 - 새 Python 파일에는 모듈 헤더(경로/용도)를 두고, 하드코딩을 피합니다.
 
 ## 절차
-1. `docs/planning/WBS.md`를 읽고, 의존성 순서상 상태가 `Planned`인 **첫 항목**을 고른다.
+1. `docs/planning/WBS.md`의 **§5 WBS 표**를 읽고, 의존성 순서상 '상태' 칼럼이 `Planned`인 **첫 작업 행(WBS-x.y)**을 고른다. (§3의 상태 정의 표는 작업이 아니므로 무시한다.)
    - `Planned`가 없으면: `bash scripts/verify.sh`와 `python3 -m pytest -q`를 실행한다.
      전부 통과하고 `tests/test_acceptance.py`에 남은 xfail이 없으면 "✅ v0.1 DONE"을 보고하고 종료한다.
      아니면 남은 실패/xfail을 보고하고 종료한다.
