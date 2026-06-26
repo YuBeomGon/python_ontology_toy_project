@@ -110,9 +110,45 @@ def _check_domain(graph: OntologyGraph, schema: SchemaRegistry) -> list[Validati
     return issues
 
 
+def _check_range(graph: OntologyGraph, schema: SchemaRegistry) -> list[ValidationIssue]:
+    # range relation의 iri object type이 relation range와 subclass 호환되는지 검사한다.
+    # range 위반은 정상 데이터도 관용하는 soft 위반이라 warning으로 둔다(SSOT: 정상 데이터 error 0).
+    # literal object와 type이 없는 object는 skip한다. built-in predicate는 제외한다.
+    issues: list[ValidationIssue] = []
+    types = _type_index(graph)
+    for fact in graph.query():
+        if fact.predicate in BUILTIN_PREDICATES:
+            continue
+        if fact.object_type != "iri":
+            continue
+        rel = schema.get_relation(fact.predicate)
+        if rel is None or rel.range is None:
+            continue
+        obj_types = types.get(fact.object)
+        if not obj_types:
+            continue
+        if any(schema.is_subclass_of(t, rel.range) for t in obj_types):
+            continue
+        issues.append(
+            ValidationIssue(
+                severity="warning",
+                code="RANGE_MISMATCH",
+                message=(
+                    f"relation '{fact.predicate}'의 range={rel.range}과 "
+                    f"object type({sorted(obj_types)})이 호환되지 않습니다."
+                ),
+                subject=fact.subject,
+                predicate=fact.predicate,
+                object=fact.object,
+            )
+        )
+    return issues
+
+
 # 실행할 검사 목록. WBS-6.2 이후 개별 check 함수가 여기에 등록된다.
 _CHECKS: list[Check] = [
     _check_unknown_relations,
     _check_unknown_classes,
     _check_domain,
+    _check_range,
 ]

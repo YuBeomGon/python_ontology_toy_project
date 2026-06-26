@@ -64,3 +64,16 @@ def test_domain_mismatch_detected() -> None:
     assert len(dom) == 1
     assert dom[0].subject == "E1"
     assert dom[0].severity == "error"
+
+
+def test_range_mismatch_is_warning() -> None:
+    schema = _sensor_schema()  # installedOn: domain Sensor, range Equipment
+    graph = OntologyGraph()
+    graph.add_fact("T1", "type", "TemperatureSensor")  # 적격 subject
+    graph.add_fact("T1", "installedOn", "X1")
+    graph.add_fact("X1", "type", "Sensor")  # object가 Equipment가 아님 → range 불일치
+    rng = [i for i in validate(graph, schema) if i.code == "RANGE_MISMATCH"]
+    assert len(rng) == 1
+    assert rng[0].object == "X1"
+    # range 위반은 정상 데이터에서도 관용되는 soft 위반이므로 warning으로 둔다(SSOT: 정상 error 0).
+    assert rng[0].severity == "warning"

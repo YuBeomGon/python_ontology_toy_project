@@ -336,6 +336,11 @@ class ValidationIssue:
     object: str | None = None
 ```
 
+severity 정책: domain mismatch, required missing, enum 위반, compatibility 위반, unknown
+relation/class/instance는 `error`로 둡니다. range mismatch는 정상 데이터도 인접 class를
+object로 쓰는 경우가 있어(`mitigatedBy` → `Procedure`) `warning`으로 둡니다.
+SSOT 완료기준이 "정상 데이터 error 0"이므로, soft 위반은 warning으로 보고합니다.
+
 ## 7. Reasoner 설계
 
 Reasoner는 materialization 방식으로 갑니다.
