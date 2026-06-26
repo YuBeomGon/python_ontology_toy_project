@@ -8,14 +8,11 @@ validate()는 등록된 check 함수들을 순서대로 실행해 ValidationIssu
 from collections.abc import Callable
 
 from ontology_core.graph import OntologyGraph
-from ontology_core.model import ValidationIssue
+from ontology_core.model import BUILTIN_PREDICATES, ValidationIssue
 from ontology_core.schema import SchemaRegistry
 
 # 각 check는 (graph, schema)를 받아 위반 사항을 ValidationIssue 목록으로 반환한다.
 Check = Callable[[OntologyGraph, SchemaRegistry], list[ValidationIssue]]
-
-# 실행할 검사 목록. WBS-6.2 이후 개별 check 함수가 여기에 등록된다.
-_CHECKS: list[Check] = []
 
 
 def validate(graph: OntologyGraph, schema: SchemaRegistry) -> list[ValidationIssue]:
@@ -24,3 +21,32 @@ def validate(graph: OntologyGraph, schema: SchemaRegistry) -> list[ValidationIss
     for check in _CHECKS:
         issues.extend(check(graph, schema))
     return issues
+
+
+def _check_unknown_relations(
+    graph: OntologyGraph, schema: SchemaRegistry
+) -> list[ValidationIssue]:
+    # built-in predicate(type/subClassOf/...)도 아니고 schema에도 없는 relation을 검출한다.
+    issues: list[ValidationIssue] = []
+    for fact in graph.query():
+        if fact.predicate in BUILTIN_PREDICATES:
+            continue
+        if schema.get_relation(fact.predicate) is not None:
+            continue
+        issues.append(
+            ValidationIssue(
+                severity="error",
+                code="UNKNOWN_RELATION",
+                message=f"미등록 relation '{fact.predicate}'을(를) 사용했습니다.",
+                subject=fact.subject,
+                predicate=fact.predicate,
+                object=fact.object,
+            )
+        )
+    return issues
+
+
+# 실행할 검사 목록. WBS-6.2 이후 개별 check 함수가 여기에 등록된다.
+_CHECKS: list[Check] = [
+    _check_unknown_relations,
+]
