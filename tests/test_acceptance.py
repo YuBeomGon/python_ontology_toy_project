@@ -44,7 +44,6 @@ def test_bad_triples_load_count() -> None:
     assert len(graph.query()) == 20
 
 
-@XFAIL
 def test_normal_data_has_no_validation_errors() -> None:
     from ontology_core.loader import load_facts, load_schema
     from ontology_core.validator import validate
