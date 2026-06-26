@@ -4,7 +4,7 @@ reasoner 단위 테스트 (WBS-7).
 """
 
 from ontology_core.graph import OntologyGraph
-from ontology_core.model import ClassDef
+from ontology_core.model import ClassDef, RelationDef
 from ontology_core.reasoner import infer
 from ontology_core.schema import SchemaRegistry
 
@@ -32,3 +32,14 @@ def test_subclass_type_inference() -> None:
     graph.add_facts(infer(graph, schema))
     types = graph.objects("T1", "type")
     assert {"Sensor", "Asset", "Thing"} <= types
+
+
+def test_inverse_relation_inference() -> None:
+    schema = SchemaRegistry()
+    schema.add_relation(
+        RelationDef(id="installedOn", domain="Sensor", range="Equipment", inverse_of="hasSensor")
+    )
+    graph = OntologyGraph()
+    graph.add_fact("T1", "installedOn", "R1")
+    graph.add_facts(infer(graph, schema))
+    assert graph.has_fact("R1", "hasSensor", "T1")

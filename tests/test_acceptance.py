@@ -74,7 +74,6 @@ def test_subclass_type_inference() -> None:
     assert "Sensor" in graph.objects("T_A01_REACTOR_A01", "type")
 
 
-@XFAIL
 def test_inverse_relation_inference() -> None:
     from ontology_core.loader import load_facts, load_schema
     from ontology_core.reasoner import infer

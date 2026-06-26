@@ -46,7 +46,29 @@ def _infer_subclass_types(graph: OntologyGraph, schema: SchemaRegistry) -> list[
     return inferred
 
 
+def _infer_inverse_relations(graph: OntologyGraph, schema: SchemaRegistry) -> list[Fact]:
+    # 'S P O'에서 P의 inverse_of=Q가 있으면 'O Q S'를 추론한다(iri object만 대상).
+    inferred: list[Fact] = []
+    for fact in graph.query():
+        if fact.object_type != "iri":
+            continue
+        rel = schema.get_relation(fact.predicate)
+        if rel is None or rel.inverse_of is None:
+            continue
+        inferred.append(
+            Fact(
+                subject=fact.object,
+                predicate=rel.inverse_of,
+                object=fact.subject,
+                object_type="iri",
+                source="inferred:inverse",
+            )
+        )
+    return inferred
+
+
 # 실행할 추론 규칙. WBS-7.2 이후 개별 rule이 여기에 등록된다.
 _RULES: list[Rule] = [
     _infer_subclass_types,
+    _infer_inverse_relations,
 ]
