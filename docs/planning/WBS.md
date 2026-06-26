@@ -211,7 +211,7 @@ python_ontology_toy_project/
 | WBS-7.3 | inverse relation materialization | `ontology_core/reasoner.py` | WBS-7.1 | `installedOn`에서 `hasSensor` fact를 생성한다. | Done |
 | WBS-7.4 | transitive closure 구현 | `ontology_core/reasoner.py` | WBS-7.1 | `Reactor_A01 partOf Factory_01`을 추론한다. | Done |
 | WBS-7.5 | symmetric relation materialization | `ontology_core/reasoner.py` | WBS-7.1 | `connectedTo` 역방향 fact를 생성한다. | Done |
-| WBS-7.6 | inference source 정책 적용 | `ontology_core/reasoner.py` | WBS-7.2 | 추론 fact의 source가 `inferred:<rule>` 형식이다. | Planned |
+| WBS-7.6 | inference source 정책 적용 | `ontology_core/reasoner.py` | WBS-7.2 | 추론 fact의 source가 `inferred:<rule>` 형식이다. | Done |
 | WBS-7.7 | reasoner unit test 작성 | `tests/test_reasoner.py` | WBS-7.2 | subclass, inverse, transitive, symmetric 테스트가 통과한다. | Planned |
 
 ### WBS-8. Query와 Explain

@@ -67,3 +67,32 @@ def test_symmetric_relation_inference() -> None:
     graph.add_fact("Pump", "connectedTo", "Valve")
     graph.add_facts(infer(graph, schema))
     assert graph.has_fact("Valve", "connectedTo", "Pump")
+
+
+def test_inference_source_policy() -> None:
+    # 모든 추론 fact의 source는 'inferred:<rule>' 형식이어야 한다(design 7절 정책).
+    schema = SchemaRegistry()
+    schema.add_class(ClassDef(id="Asset"))
+    schema.add_class(ClassDef(id="Sensor", parent_ids=frozenset({"Asset"})))
+    schema.add_relation(
+        RelationDef(id="installedOn", domain="Sensor", range="Asset", inverse_of="hasSensor")
+    )
+    schema.add_relation(RelationDef(id="partOf", domain="Asset", range="Asset", transitive=True))
+    schema.add_relation(
+        RelationDef(id="connectedTo", domain="Asset", range="Asset", symmetric=True)
+    )
+    graph = OntologyGraph()
+    graph.add_fact("S1", "type", "Sensor")  # subclass → S1 type Asset
+    graph.add_fact("S1", "installedOn", "E1")  # inverse → E1 hasSensor S1
+    graph.add_fact("E1", "partOf", "E2")
+    graph.add_fact("E2", "partOf", "E3")  # transitive → E1 partOf E3
+    graph.add_fact("E1", "connectedTo", "E4")  # symmetric → E4 connectedTo E1
+    inferred = infer(graph, schema)
+    assert inferred
+    assert all(f.source is not None and f.source.startswith("inferred:") for f in inferred)
+    assert {f.source for f in inferred} == {
+        "inferred:subclass",
+        "inferred:inverse",
+        "inferred:transitive",
+        "inferred:symmetric",
+    }
