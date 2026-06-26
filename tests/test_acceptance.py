@@ -30,7 +30,6 @@ def test_schema_loads_classes_and_relations() -> None:
     assert len(schema.relations) == 22
 
 
-@XFAIL
 def test_factory_triples_load_count() -> None:
     from ontology_core.loader import load_facts
 
@@ -38,7 +37,6 @@ def test_factory_triples_load_count() -> None:
     assert len(graph.query()) == 1242
 
 
-@XFAIL
 def test_bad_triples_load_count() -> None:
     from ontology_core.loader import load_facts
 

@@ -5,7 +5,7 @@ loader 단위 테스트 (WBS-5: YAML schema loader / CSV fact loader).
 
 from pathlib import Path
 
-from ontology_core.loader import load_schema
+from ontology_core.loader import load_facts, load_schema
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "data"
 
@@ -54,3 +54,19 @@ def test_load_schema_constraints() -> None:
         c for c in schema.compatibility_rules if c.subject_class == "TemperatureSensor"
     )
     assert compat.object_class == "TemperatureVariable"
+
+
+def test_load_facts_count() -> None:
+    graph = load_facts(DATA_DIR / "factory_triples.csv")
+    assert len(graph.query()) == 1242
+
+
+def test_load_facts_preserves_fields() -> None:
+    graph = load_facts(DATA_DIR / "factory_triples.csv")
+    facts = graph.query(subject="Thing", predicate="type")
+    assert len(facts) == 1
+    fact = facts[0]
+    assert fact.object == "Class"
+    assert fact.object_type == "iri"
+    assert fact.source == "schema"
+    assert graph.has_fact("Asset", "subClassOf", "Thing")
