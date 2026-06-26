@@ -5,6 +5,7 @@ validator 단위 테스트 (WBS-6).
 
 from ontology_core.graph import OntologyGraph
 from ontology_core.model import (
+    AllowedObjectClassConstraint,
     ClassDef,
     EnumValueConstraint,
     RelationDef,
@@ -116,3 +117,27 @@ def test_enum_violation_detected() -> None:
     assert enum[0].subject == "A_BAD"
     assert enum[0].object == "Criticality999"
     assert enum[0].severity == "error"
+
+
+def test_compatibility_violation_detected() -> None:
+    schema = SchemaRegistry()
+    schema.add_class(ClassDef(id="TemperatureSensor"))
+    schema.add_class(ClassDef(id="TemperatureVariable"))
+    schema.add_class(ClassDef(id="PressureVariable"))
+    schema.add_compatibility_rule(
+        AllowedObjectClassConstraint("TemperatureSensor", "observes", "TemperatureVariable")
+    )
+    graph = OntologyGraph()
+    graph.add_fact("V_OK", "type", "TemperatureVariable")
+    graph.add_fact("T1", "type", "TemperatureSensor")
+    graph.add_fact("T1", "observes", "V_OK")  # 적격
+    graph.add_fact("V_BAD", "type", "PressureVariable")
+    graph.add_fact("T2", "type", "TemperatureSensor")
+    graph.add_fact("T2", "observes", "V_BAD")  # TemperatureSensor가 PressureVariable observe → 위반
+    graph.add_fact("T3", "type", "TemperatureSensor")
+    graph.add_fact("T3", "observes", "V_UNTYPED")  # type 없는 object → compat는 skip(6.9 위임)
+    compat = [i for i in validate(graph, schema) if i.code == "COMPATIBILITY_VIOLATION"]
+    assert len(compat) == 1
+    assert compat[0].subject == "T2"
+    assert compat[0].object == "V_BAD"
+    assert compat[0].severity == "error"

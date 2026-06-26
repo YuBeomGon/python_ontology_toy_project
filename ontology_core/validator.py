@@ -200,6 +200,40 @@ def _check_enum_values(graph: OntologyGraph, schema: SchemaRegistry) -> list[Val
     return issues
 
 
+def _check_compatibility(
+    graph: OntologyGraph, schema: SchemaRegistry
+) -> list[ValidationIssue]:
+    # subject_class 인스턴스가 predicate로 연결한 object가 object_class와 호환되는지 검사한다.
+    # type이 없는 object는 unknown-instance 검사에 위임하고 여기서는 skip한다.
+    issues: list[ValidationIssue] = []
+    types = _type_index(graph)
+    for constraint in schema.compatibility_rules:
+        for subject, subj_types in types.items():
+            if not any(schema.is_subclass_of(t, constraint.subject_class) for t in subj_types):
+                continue
+            for obj in graph.objects(subject, constraint.predicate):
+                obj_types = types.get(obj)
+                if not obj_types:
+                    continue
+                if any(schema.is_subclass_of(t, constraint.object_class) for t in obj_types):
+                    continue
+                issues.append(
+                    ValidationIssue(
+                        severity="error",
+                        code="COMPATIBILITY_VIOLATION",
+                        message=(
+                            f"'{subject}'({constraint.subject_class})의 "
+                            f"'{constraint.predicate}' object '{obj}'은(는) "
+                            f"{constraint.object_class}이어야 합니다."
+                        ),
+                        subject=subject,
+                        predicate=constraint.predicate,
+                        object=obj,
+                    )
+                )
+    return issues
+
+
 # 실행할 검사 목록. WBS-6.2 이후 개별 check 함수가 여기에 등록된다.
 _CHECKS: list[Check] = [
     _check_unknown_relations,
@@ -208,4 +242,5 @@ _CHECKS: list[Check] = [
     _check_range,
     _check_required_relations,
     _check_enum_values,
+    _check_compatibility,
 ]
