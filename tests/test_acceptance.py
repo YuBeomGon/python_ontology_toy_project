@@ -22,7 +22,6 @@ def test_package_imports() -> None:
     assert ontology_core.__version__
 
 
-@XFAIL
 def test_schema_loads_classes_and_relations() -> None:
     from ontology_core.loader import load_schema
 

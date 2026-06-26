@@ -182,7 +182,7 @@ python_ontology_toy_project/
 
 | ID | 작업 | 산출물 | 의존성 | 완료 기준 | 상태 |
 | --- | --- | --- | --- | --- | --- |
-| WBS-5.1 | YAML schema loader 구현 | `ontology_core/loader.py` | WBS-4.5 | `data/factory_schema.yaml`에서 29개 class, 22개 relation, constraints를 로딩한다. | Planned |
+| WBS-5.1 | YAML schema loader 구현 | `ontology_core/loader.py` | WBS-4.5 | `data/factory_schema.yaml`에서 29개 class, 22개 relation, constraints를 로딩한다. | Done |
 | WBS-5.2 | CSV fact loader 구현 | `ontology_core/loader.py` | WBS-3.1 | `data/factory_triples.csv`에서 1,242개 fact를 로딩한다. | Planned |
 | WBS-5.3 | CSV header와 object 예약어 처리 | `ontology_core/loader.py` | WBS-5.2 | CSV의 `object` 컬럼을 코드 내부 `object_`로 안전하게 변환한다. | Planned |
 | WBS-5.4 | bad triples loader 테스트 | `tests/test_loader.py` | WBS-5.2 | `data/bad_triples.csv` 20개 fact를 로딩할 수 있다. | Planned |
