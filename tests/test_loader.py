@@ -70,3 +70,35 @@ def test_load_facts_preserves_fields() -> None:
     assert fact.object_type == "iri"
     assert fact.source == "schema"
     assert graph.has_fact("Asset", "subClassOf", "Thing")
+
+
+def test_load_facts_object_column_maps_to_object_field(tmp_path: Path) -> None:
+    # CSV 헤더 'object'가 코드 내부 Fact.object(object_ 인자)로 안전하게 매핑되는지 검증한다.
+    csv_path = tmp_path / "mini.csv"
+    csv_path.write_text(
+        "subject,predicate,object,object_type,source\n"
+        "T1,installedOn,Reactor_9,iri,unit\n"
+        "T1,hasUnit,Celsius,literal,unit\n",
+        encoding="utf-8",
+    )
+    graph = load_facts(csv_path)
+    assert len(graph.query()) == 2
+    celsius = graph.query(object_="Celsius")
+    assert len(celsius) == 1
+    assert celsius[0].object == "Celsius"
+    assert celsius[0].object_type == "literal"
+    assert graph.has_fact("T1", "installedOn", "Reactor_9")
+
+
+def test_load_facts_minimal_header_uses_defaults(tmp_path: Path) -> None:
+    # object_type/source 컬럼이 없어도 기본값(iri/None)으로 안전하게 로딩한다.
+    csv_path = tmp_path / "minimal.csv"
+    csv_path.write_text(
+        "subject,predicate,object\nT2,observes,V_9\n",
+        encoding="utf-8",
+    )
+    graph = load_facts(csv_path)
+    facts = graph.query()
+    assert len(facts) == 1
+    assert facts[0].object_type == "iri"
+    assert facts[0].source is None
