@@ -102,3 +102,10 @@ def test_load_facts_minimal_header_uses_defaults(tmp_path: Path) -> None:
     assert len(facts) == 1
     assert facts[0].object_type == "iri"
     assert facts[0].source is None
+
+
+def test_load_bad_triples_count() -> None:
+    # 제약을 위반하는 bad sample도 loader 단계에서는 그대로 적재된다(검증은 validator 몫).
+    graph = load_facts(DATA_DIR / "bad_triples.csv")
+    assert len(graph.query()) == 20
+    assert graph.has_fact("S_BAD_TEMP", "type", "TemperatureSensor")
