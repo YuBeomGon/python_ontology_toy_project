@@ -267,10 +267,9 @@ def test_symmetric_relation_inference() -> None:
 
 @XFAIL
 def test_sensor_context() -> None:
-    from ontology_core.loader import load_facts, load_schema
+    from ontology_core.loader import load_facts
     from ontology_core.query import get_sensor_context
 
-    schema = load_schema(DATA_DIR / "factory_schema.yaml")
     graph = load_facts(DATA_DIR / "factory_triples.csv")
     ctx = get_sensor_context(graph, "T_A01_REACTOR_A01")
     assert "Reactor_A01" in ctx["equipment"]
@@ -280,9 +279,11 @@ def test_sensor_context() -> None:
 def test_equipment_sensors() -> None:
     from ontology_core.loader import load_facts, load_schema
     from ontology_core.query import get_equipment_sensors
+    from ontology_core.reasoner import infer
 
     schema = load_schema(DATA_DIR / "factory_schema.yaml")
     graph = load_facts(DATA_DIR / "factory_triples.csv")
+    graph.add_facts(infer(graph, schema))
     assert "T_A01_REACTOR_A01" in get_equipment_sensors(graph, "Reactor_A01")
 
 
