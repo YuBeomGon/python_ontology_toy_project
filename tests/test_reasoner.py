@@ -4,6 +4,7 @@ reasoner 단위 테스트 (WBS-7).
 """
 
 from ontology_core.graph import OntologyGraph
+from ontology_core.model import ClassDef
 from ontology_core.reasoner import infer
 from ontology_core.schema import SchemaRegistry
 
@@ -13,3 +14,21 @@ def test_infer_returns_list() -> None:
     inferred = infer(OntologyGraph(), SchemaRegistry())
     assert isinstance(inferred, list)
     assert inferred == []
+
+
+def _hierarchy_schema() -> SchemaRegistry:
+    schema = SchemaRegistry()
+    schema.add_class(ClassDef(id="Thing"))
+    schema.add_class(ClassDef(id="Asset", parent_ids=frozenset({"Thing"})))
+    schema.add_class(ClassDef(id="Sensor", parent_ids=frozenset({"Asset"})))
+    schema.add_class(ClassDef(id="TemperatureSensor", parent_ids=frozenset({"Sensor"})))
+    return schema
+
+
+def test_subclass_type_inference() -> None:
+    schema = _hierarchy_schema()
+    graph = OntologyGraph()
+    graph.add_fact("T1", "type", "TemperatureSensor")
+    graph.add_facts(infer(graph, schema))
+    types = graph.objects("T1", "type")
+    assert {"Sensor", "Asset", "Thing"} <= types

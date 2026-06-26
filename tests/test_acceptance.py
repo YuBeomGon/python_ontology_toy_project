@@ -64,7 +64,6 @@ def test_bad_data_detects_at_least_five_error_codes() -> None:
     assert len(codes) >= 5
 
 
-@XFAIL
 def test_subclass_type_inference() -> None:
     from ontology_core.loader import load_facts, load_schema
     from ontology_core.reasoner import infer

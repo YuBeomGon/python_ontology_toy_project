@@ -29,5 +29,24 @@ def infer(graph: OntologyGraph, schema: SchemaRegistry) -> list[Fact]:
     return inferred
 
 
+def _infer_subclass_types(graph: OntologyGraph, schema: SchemaRegistry) -> list[Fact]:
+    # 'X type C'마다 C의 모든 상위 class S에 대해 'X type S'를 추론한다.
+    inferred: list[Fact] = []
+    for fact in graph.query(predicate="type"):
+        for superclass in schema.get_all_superclasses(fact.object):
+            inferred.append(
+                Fact(
+                    subject=fact.subject,
+                    predicate="type",
+                    object=superclass,
+                    object_type="iri",
+                    source="inferred:subclass",
+                )
+            )
+    return inferred
+
+
 # 실행할 추론 규칙. WBS-7.2 이후 개별 rule이 여기에 등록된다.
-_RULES: list[Rule] = []
+_RULES: list[Rule] = [
+    _infer_subclass_types,
+]
