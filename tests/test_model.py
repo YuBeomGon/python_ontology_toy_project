@@ -7,7 +7,15 @@ import dataclasses
 
 import pytest
 
-from ontology_core.model import ClassDef, Fact, RelationDef, ValidationIssue
+from ontology_core.model import (
+    AllowedObjectClassConstraint,
+    ClassDef,
+    EnumValueConstraint,
+    Fact,
+    RelationDef,
+    RequiredRelationConstraint,
+    ValidationIssue,
+)
 
 
 def test_classdef_fields_and_defaults() -> None:
@@ -58,3 +66,39 @@ def test_dtos_equality_by_value() -> None:
     assert ClassDef(id="Sensor") == ClassDef(id="Sensor")
     assert Fact("a", "b", "c") == Fact("a", "b", "c")
     assert RelationDef(id="partOf", transitive=True) != RelationDef(id="partOf")
+
+
+def test_required_relation_constraint() -> None:
+    rc = RequiredRelationConstraint(target_class="Sensor", predicate="installedOn")
+    assert rc.target_class == "Sensor"
+    assert rc.predicate == "installedOn"
+    assert rc.min_count == 1
+    assert rc.max_count is None
+
+
+def test_allowed_object_class_constraint() -> None:
+    cc = AllowedObjectClassConstraint(
+        subject_class="TemperatureSensor",
+        predicate="observes",
+        object_class="TemperatureVariable",
+    )
+    assert cc.subject_class == "TemperatureSensor"
+    assert cc.predicate == "observes"
+    assert cc.object_class == "TemperatureVariable"
+
+
+def test_enum_value_constraint() -> None:
+    ec = EnumValueConstraint(
+        target_class="Sensor",
+        predicate="hasUnit",
+        allowed_values=frozenset({"Celsius", "bar"}),
+    )
+    assert ec.target_class == "Sensor"
+    assert ec.predicate == "hasUnit"
+    assert "Celsius" in ec.allowed_values
+
+
+def test_constraints_are_frozen() -> None:
+    rc = RequiredRelationConstraint(target_class="Sensor", predicate="observes")
+    with pytest.raises(dataclasses.FrozenInstanceError):
+        rc.min_count = 2

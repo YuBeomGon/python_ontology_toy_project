@@ -52,3 +52,31 @@ class ValidationIssue:
     subject: str | None = None
     predicate: str | None = None
     object: str | None = None
+
+
+@dataclass(frozen=True)
+class RequiredRelationConstraint:
+    """특정 class 인스턴스가 predicate를 최소 min_count개 가져야 한다는 제약."""
+
+    target_class: str
+    predicate: str
+    min_count: int = 1
+    max_count: int | None = None
+
+
+@dataclass(frozen=True)
+class AllowedObjectClassConstraint:
+    """subject_class가 predicate로 연결할 수 있는 object class를 제한하는 호환성 규칙."""
+
+    subject_class: str
+    predicate: str
+    object_class: str
+
+
+@dataclass(frozen=True)
+class EnumValueConstraint:
+    """특정 class의 predicate 값이 allowed_values 집합 안에 있어야 한다는 제약."""
+
+    target_class: str
+    predicate: str
+    allowed_values: frozenset[str]
