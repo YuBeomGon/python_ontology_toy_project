@@ -4,7 +4,7 @@ validator 단위 테스트 (WBS-6).
 """
 
 from ontology_core.graph import OntologyGraph
-from ontology_core.model import RelationDef
+from ontology_core.model import ClassDef, RelationDef
 from ontology_core.schema import SchemaRegistry
 from ontology_core.validator import validate
 
@@ -26,4 +26,17 @@ def test_unknown_relation_detected() -> None:
     unknown = [i for i in validate(graph, schema) if i.code == "UNKNOWN_RELATION"]
     assert len(unknown) == 1
     assert unknown[0].predicate == "installedAt"
+    assert unknown[0].severity == "error"
+
+
+def test_unknown_class_detected() -> None:
+    schema = SchemaRegistry()
+    schema.add_class(ClassDef(id="Sensor"))
+    graph = OntologyGraph()
+    graph.add_fact("T1", "type", "Sensor")  # instance가 등록된 class를 type으로 가짐
+    graph.add_fact("Sensor", "type", "Class")  # class 선언(주어가 class) → 검사 제외
+    graph.add_fact("T2", "type", "GhostClass")  # 미등록 class
+    unknown = [i for i in validate(graph, schema) if i.code == "UNKNOWN_CLASS"]
+    assert len(unknown) == 1
+    assert unknown[0].object == "GhostClass"
     assert unknown[0].severity == "error"

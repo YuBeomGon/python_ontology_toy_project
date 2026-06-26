@@ -46,7 +46,32 @@ def _check_unknown_relations(
     return issues
 
 
+def _check_unknown_classes(
+    graph: OntologyGraph, schema: SchemaRegistry
+) -> list[ValidationIssue]:
+    # 'X type Class'처럼 class를 선언하는 fact(주어가 이미 등록된 class)는 제외하고,
+    # 인스턴스의 type 선언은 object가 등록된 class인지 검사한다.
+    issues: list[ValidationIssue] = []
+    for fact in graph.query(predicate="type"):
+        if schema.get_class(fact.subject) is not None:
+            continue
+        if schema.get_class(fact.object) is not None:
+            continue
+        issues.append(
+            ValidationIssue(
+                severity="error",
+                code="UNKNOWN_CLASS",
+                message=f"미등록 class '{fact.object}'을(를) type으로 사용했습니다.",
+                subject=fact.subject,
+                predicate=fact.predicate,
+                object=fact.object,
+            )
+        )
+    return issues
+
+
 # 실행할 검사 목록. WBS-6.2 이후 개별 check 함수가 여기에 등록된다.
 _CHECKS: list[Check] = [
     _check_unknown_relations,
+    _check_unknown_classes,
 ]
