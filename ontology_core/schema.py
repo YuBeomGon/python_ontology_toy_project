@@ -25,3 +25,19 @@ class SchemaRegistry:
 
     def get_relation(self, relation_id: str) -> RelationDef | None:
         return self.relations.get(relation_id)
+
+    def get_all_superclasses(self, class_id: str) -> set[str]:
+        # class_id의 모든 상위 class를 전이적으로 모은다(자기 자신 제외, cycle 안전).
+        result: set[str] = set()
+        to_visit: list[str] = list(self._parent_ids(class_id))
+        while to_visit:
+            current = to_visit.pop()
+            if current in result:
+                continue
+            result.add(current)
+            to_visit.extend(self._parent_ids(current))
+        return result
+
+    def _parent_ids(self, class_id: str) -> frozenset[str]:
+        class_def = self.classes.get(class_id)
+        return class_def.parent_ids if class_def is not None else frozenset()

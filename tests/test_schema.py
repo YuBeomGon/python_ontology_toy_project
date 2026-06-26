@@ -28,3 +28,14 @@ def test_add_and_get_relation() -> None:
     assert rel.range == "Equipment"
     assert reg.get_relation("missing") is None
     assert len(reg.relations) == 1
+
+
+def test_get_all_superclasses() -> None:
+    reg = SchemaRegistry()
+    reg.add_class(ClassDef(id="Thing"))
+    reg.add_class(ClassDef(id="Asset", parent_ids=frozenset({"Thing"})))
+    reg.add_class(ClassDef(id="Sensor", parent_ids=frozenset({"Asset"})))
+    reg.add_class(ClassDef(id="TemperatureSensor", parent_ids=frozenset({"Sensor"})))
+    assert reg.get_all_superclasses("TemperatureSensor") == {"Sensor", "Asset", "Thing"}
+    assert reg.get_all_superclasses("Thing") == set()
+    assert reg.get_all_superclasses("Unknown") == set()
