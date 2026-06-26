@@ -43,3 +43,16 @@ def test_inverse_relation_inference() -> None:
     graph.add_fact("T1", "installedOn", "R1")
     graph.add_facts(infer(graph, schema))
     assert graph.has_fact("R1", "hasSensor", "T1")
+
+
+def test_transitive_relation_inference() -> None:
+    schema = SchemaRegistry()
+    schema.add_relation(RelationDef(id="partOf", domain="Asset", range="Asset", transitive=True))
+    graph = OntologyGraph()
+    graph.add_fact("Pump", "partOf", "Unit")
+    graph.add_fact("Unit", "partOf", "Line")
+    graph.add_fact("Line", "partOf", "Factory")
+    graph.add_facts(infer(graph, schema))
+    assert graph.has_fact("Pump", "partOf", "Line")
+    assert graph.has_fact("Pump", "partOf", "Factory")
+    assert graph.has_fact("Unit", "partOf", "Factory")

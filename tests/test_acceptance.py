@@ -84,7 +84,6 @@ def test_inverse_relation_inference() -> None:
     assert graph.has_fact("Reactor_A01", "hasSensor", "T_A01_REACTOR_A01")
 
 
-@XFAIL
 def test_transitive_relation_inference() -> None:
     from ontology_core.loader import load_facts, load_schema
     from ontology_core.reasoner import infer

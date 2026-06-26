@@ -67,8 +67,45 @@ def _infer_inverse_relations(graph: OntologyGraph, schema: SchemaRegistry) -> li
     return inferred
 
 
+def _infer_transitive_relations(graph: OntologyGraph, schema: SchemaRegistry) -> list[Fact]:
+    # transitive relation마다 transitive closure를 계산해 다중 hop edge를 추론한다.
+    inferred: list[Fact] = []
+    for rel in schema.relations.values():
+        if not rel.transitive:
+            continue
+        edges: dict[str, set[str]] = {}
+        for fact in graph.query(predicate=rel.id):
+            edges.setdefault(fact.subject, set()).add(fact.object)
+        for start in edges:
+            inferred.extend(
+                Fact(
+                    subject=start,
+                    predicate=rel.id,
+                    object=target,
+                    object_type="iri",
+                    source="inferred:transitive",
+                )
+                for target in _reachable(start, edges)
+            )
+    return inferred
+
+
+def _reachable(start: str, edges: dict[str, set[str]]) -> set[str]:
+    # start에서 edges를 따라 1 hop 이상 도달 가능한 노드(자기 자신 제외, cycle 안전).
+    result: set[str] = set()
+    stack: list[str] = list(edges.get(start, ()))
+    while stack:
+        node = stack.pop()
+        if node in result or node == start:
+            continue
+        result.add(node)
+        stack.extend(edges.get(node, ()))
+    return result
+
+
 # 실행할 추론 규칙. WBS-7.2 이후 개별 rule이 여기에 등록된다.
 _RULES: list[Rule] = [
     _infer_subclass_types,
     _infer_inverse_relations,
+    _infer_transitive_relations,
 ]
