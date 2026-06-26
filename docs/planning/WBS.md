@@ -164,7 +164,7 @@ python_ontology_toy_project/
 | --- | --- | --- | --- | --- | --- |
 | WBS-3.1 | `OntologyGraph` 기본 구현 | `ontology_core/graph.py` | WBS-2.1 | `add_fact`, `add_facts`, `query`가 동작한다. | Done |
 | WBS-3.2 | graph index 구현 | `ontology_core/graph.py` | WBS-3.1 | `objects`, `subjects`, `has_fact`가 index 기반으로 동작한다. | Done |
-| WBS-3.3 | fact 제거 구현 | `ontology_core/graph.py` | WBS-3.2 | `remove_fact`가 fact set과 index를 함께 갱신한다. | Planned |
+| WBS-3.3 | fact 제거 구현 | `ontology_core/graph.py` | WBS-3.2 | `remove_fact`가 fact set과 index를 함께 갱신한다. | Done |
 | WBS-3.4 | graph unit test 작성 | `tests/test_graph.py` | WBS-3.1 | add/query/remove/duplicate handling 테스트가 통과한다. | Planned |
 
 ### WBS-4. Schema Registry

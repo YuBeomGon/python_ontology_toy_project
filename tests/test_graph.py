@@ -71,3 +71,23 @@ def test_objects_returns_defensive_copy() -> None:
     objs = g.objects("T101", "observes")
     objs.add("MUTATED")
     assert g.objects("T101", "observes") == {"V1"}
+
+
+def test_remove_fact_updates_set_and_index() -> None:
+    g = OntologyGraph()
+    g.add_fact("T101", "installedOn", "Reactor_01")
+    g.add_fact("T101", "observes", "V1")
+    g.remove_fact("T101", "installedOn", "Reactor_01")
+    assert g.query(subject="T101", predicate="installedOn") == []
+    assert g.objects("T101", "installedOn") == set()
+    assert g.subjects("installedOn", "Reactor_01") == set()
+    assert g.has_fact("T101", "installedOn", "Reactor_01") is False
+    assert g.has_fact("T101", "observes", "V1") is True
+
+
+def test_remove_nonexistent_fact_is_noop() -> None:
+    g = OntologyGraph()
+    g.add_fact("T101", "observes", "V1")
+    g.remove_fact("T101", "installedOn", "Nope")
+    assert len(g.query()) == 1
+    assert g.has_fact("T101", "observes", "V1") is True

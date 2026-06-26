@@ -77,3 +77,28 @@ class OntologyGraph:
 
     def has_fact(self, subject: str, predicate: str, object_: str) -> bool:
         return object_ in self._spo.get((subject, predicate), set())
+
+    def remove_fact(self, subject: str, predicate: str, object_: str) -> None:
+        # object_type/source가 달라도 동일 triple(s,p,o)이면 모두 제거한다.
+        matching = [
+            fact
+            for fact in self._facts
+            if fact.subject == subject and fact.predicate == predicate and fact.object == object_
+        ]
+        if not matching:
+            return
+        for fact in matching:
+            self._facts.discard(fact)
+        self._discard_from_index(self._spo, (subject, predicate), object_)
+        self._discard_from_index(self._pos, (predicate, object_), subject)
+
+    @staticmethod
+    def _discard_from_index(
+        index: dict[tuple[str, str], set[str]], key: tuple[str, str], value: str
+    ) -> None:
+        bucket = index.get(key)
+        if bucket is None:
+            return
+        bucket.discard(value)
+        if not bucket:
+            del index[key]
