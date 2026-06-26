@@ -48,6 +48,22 @@ def test_unknown_class_detected() -> None:
     assert unknown[0].severity == "error"
 
 
+def test_unknown_instance_detected() -> None:
+    schema = SchemaRegistry()
+    schema.add_class(ClassDef(id="Sensor"))
+    schema.add_class(ClassDef(id="Equipment"))
+    schema.add_relation(RelationDef(id="installedOn", domain="Sensor", range="Equipment"))
+    graph = OntologyGraph()
+    graph.add_fact("T1", "type", "Sensor")
+    graph.add_fact("R1", "type", "Equipment")
+    graph.add_fact("T1", "installedOn", "R1")  # R1은 주어로 정의됨 → OK
+    graph.add_fact("T1", "installedOn", "GHOST")  # GHOST는 어디에도 정의되지 않음 → 위반
+    inst = [i for i in validate(graph, schema) if i.code == "UNKNOWN_INSTANCE"]
+    assert len(inst) == 1
+    assert inst[0].object == "GHOST"
+    assert inst[0].severity == "error"
+
+
 def _sensor_schema() -> SchemaRegistry:
     schema = SchemaRegistry()
     schema.add_class(ClassDef(id="Equipment"))

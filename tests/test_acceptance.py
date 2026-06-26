@@ -54,7 +54,6 @@ def test_normal_data_has_no_validation_errors() -> None:
     assert errors == []
 
 
-@XFAIL
 def test_bad_data_detects_at_least_five_error_codes() -> None:
     from ontology_core.loader import load_facts, load_schema
     from ontology_core.validator import validate

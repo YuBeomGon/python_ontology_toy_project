@@ -23,6 +23,33 @@ def validate(graph: OntologyGraph, schema: SchemaRegistry) -> list[ValidationIss
     return issues
 
 
+def _check_unknown_instances(
+    graph: OntologyGraph, schema: SchemaRegistry
+) -> list[ValidationIssue]:
+    # 어디에도 정의되지 않은(주어로 등장하지 않고 class도 아닌) iri object 참조를 검출한다.
+    # design 6.1의 unknown symbol 검사 중 instance 참조에 해당한다.
+    known = {fact.subject for fact in graph.query()} | set(schema.classes)
+    issues: list[ValidationIssue] = []
+    for fact in graph.query():
+        if fact.predicate in BUILTIN_PREDICATES:
+            continue
+        if fact.object_type != "iri":
+            continue
+        if fact.object in known:
+            continue
+        issues.append(
+            ValidationIssue(
+                severity="error",
+                code="UNKNOWN_INSTANCE",
+                message=f"object '{fact.object}'은(는) 정의되지 않은 instance입니다.",
+                subject=fact.subject,
+                predicate=fact.predicate,
+                object=fact.object,
+            )
+        )
+    return issues
+
+
 def _type_index(graph: OntologyGraph) -> dict[str, set[str]]:
     # 각 entity가 명시적으로 가진 type(class) 집합. domain/range 검사가 공유한다.
     index: dict[str, set[str]] = {}
@@ -238,6 +265,7 @@ def _check_compatibility(
 _CHECKS: list[Check] = [
     _check_unknown_relations,
     _check_unknown_classes,
+    _check_unknown_instances,
     _check_domain,
     _check_range,
     _check_required_relations,
