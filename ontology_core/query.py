@@ -54,6 +54,11 @@ def get_sensor_context(graph: OntologyGraph, sensor_id: str) -> dict[str, set[st
     }
 
 
+def get_equipment_sensors(graph: OntologyGraph, equipment_id: str) -> set[str]:
+    # 설비에 설치된 sensor 집합. sensor -installedOn-> equipment의 역방향 조회다.
+    return graph.subjects(SENSOR_EQUIPMENT_RELATION, equipment_id)
+
+
 def _reachable(
     graph: OntologyGraph,
     start: str,

@@ -113,7 +113,6 @@ def test_sensor_context() -> None:
     assert "Reactor_A01" in ctx["equipment"]
 
 
-@XFAIL
 def test_equipment_sensors() -> None:
     from ontology_core.loader import load_facts, load_schema
     from ontology_core.query import get_equipment_sensors

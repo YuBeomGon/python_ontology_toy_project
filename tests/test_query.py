@@ -7,6 +7,7 @@ from ontology_core.graph import OntologyGraph
 from ontology_core.query import (
     get_all_children,
     get_all_parents,
+    get_equipment_sensors,
     get_sensor_context,
     get_types,
 )
@@ -53,3 +54,12 @@ def test_get_sensor_context() -> None:
     assert ctx["variable"] == {"R1_Temperature"}
     assert ctx["unit"] == {"Celsius"}
     assert ctx["parents"] == {"Line1", "Factory"}
+
+
+def test_get_equipment_sensors() -> None:
+    graph = OntologyGraph()
+    graph.add_fact("T1", "installedOn", "R1")
+    graph.add_fact("P1", "installedOn", "R1")
+    graph.add_fact("F1", "installedOn", "OtherEquipment")
+    assert get_equipment_sensors(graph, "R1") == {"T1", "P1"}
+    assert get_equipment_sensors(graph, "Unknown") == set()
