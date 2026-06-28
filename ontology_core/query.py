@@ -1,13 +1,18 @@
 """
 ontology_core/query.py
 graph 위에서 자주 쓰는 high-level 조회 helper.
-get_types/get_all_parents로 시작하고, child traversal과 sensor context 등은 후속 작업에서 추가한다.
+type 조회, 계층 traversal(parent/child), sensor context 조립을 제공한다.
 """
 
 from ontology_core.graph import OntologyGraph
 
 # 계층 traversal의 기본 relation. 호출자가 다른 부분-전체 관계를 쓰면 인자로 덮어쓴다.
 DEFAULT_HIERARCHY_RELATION = "partOf"
+
+# sensor context를 구성하는 relation 술어(schema 어휘). 코드 정책 값이 아니라 도메인 용어다.
+SENSOR_EQUIPMENT_RELATION = "installedOn"
+SENSOR_VARIABLE_RELATION = "observes"
+SENSOR_UNIT_RELATION = "hasUnit"
 
 
 def get_types(graph: OntologyGraph, entity_id: str) -> set[str]:
@@ -31,6 +36,22 @@ def get_all_children(
 ) -> set[str]:
     # relation edge를 역방향(object->subject)으로 따라 도달 가능한 모든 하위 노드.
     return _reachable(graph, entity_id, relation, upward=False)
+
+
+def get_sensor_context(graph: OntologyGraph, sensor_id: str) -> dict[str, set[str]]:
+    # sensor 한 개를 이해하는 데 필요한 주변 fact를 묶어 반환한다.
+    # parents는 설치 설비의 partOf 상위 경로 합집합이다(설비 자신은 제외).
+    equipment = graph.objects(sensor_id, SENSOR_EQUIPMENT_RELATION)
+    parents: set[str] = set()
+    for item in equipment:
+        parents |= get_all_parents(graph, item)
+    return {
+        "types": get_types(graph, sensor_id),
+        "equipment": equipment,
+        "variable": graph.objects(sensor_id, SENSOR_VARIABLE_RELATION),
+        "unit": graph.objects(sensor_id, SENSOR_UNIT_RELATION),
+        "parents": parents,
+    }
 
 
 def _reachable(

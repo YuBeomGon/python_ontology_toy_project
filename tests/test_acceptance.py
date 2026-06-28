@@ -104,7 +104,6 @@ def test_symmetric_relation_inference() -> None:
     assert graph.has_fact("Pump_A01", "connectedTo", "Reactor_A01")
 
 
-@XFAIL
 def test_sensor_context() -> None:
     from ontology_core.loader import load_facts
     from ontology_core.query import get_sensor_context
