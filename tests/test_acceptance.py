@@ -124,7 +124,6 @@ def test_equipment_sensors() -> None:
     assert "T_A01_REACTOR_A01" in get_equipment_sensors(graph, "Reactor_A01")
 
 
-@XFAIL
 def test_csv_export_roundtrip(tmp_path: Path) -> None:
     from ontology_core.loader import load_facts
     from ontology_core.storage import export_csv

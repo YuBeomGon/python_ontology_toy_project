@@ -230,7 +230,7 @@ python_ontology_toy_project/
 
 | ID | 작업 | 산출물 | 의존성 | 완료 기준 | 상태 |
 | --- | --- | --- | --- | --- | --- |
-| WBS-9.1 | CSV export 구현 | `ontology_core/storage.py` | WBS-3.1 | graph facts를 `subject,predicate,object,object_type,source` 형식으로 저장한다. | Planned |
+| WBS-9.1 | CSV export 구현 | `ontology_core/storage.py` | WBS-3.1 | graph facts를 `subject,predicate,object,object_type,source` 형식으로 저장한다. | Done |
 | WBS-9.2 | CSV import wrapper 구현 | `ontology_core/storage.py` | WBS-5.2 | storage API에서 CSV fact import를 호출할 수 있다. | Planned |
 | WBS-9.3 | JSONL export 구현 | `ontology_core/storage.py` | WBS-3.1 | fact 단위 JSONL 파일을 저장한다. | Planned |
 | WBS-9.4 | storage unit test 작성 | `tests/test_storage.py` | WBS-9.1 | export 후 reload한 fact 수와 핵심 fact가 일치한다. | Planned |
