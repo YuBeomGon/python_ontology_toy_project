@@ -7,7 +7,7 @@ from pathlib import Path
 
 from ontology_core.graph import OntologyGraph
 from ontology_core.loader import load_facts
-from ontology_core.storage import export_csv
+from ontology_core.storage import export_csv, import_csv
 
 CSV_HEADER = "subject,predicate,object,object_type,source"
 
@@ -34,4 +34,13 @@ def test_export_csv_roundtrip_preserves_facts(tmp_path: Path) -> None:
     export_csv(graph, out)
     reloaded = load_facts(out)
     # source=None과 object_type까지 포함해 fact 집합이 그대로 복원되어야 한다.
+    assert set(reloaded.query()) == set(graph.query())
+
+
+def test_import_csv_reads_back_via_storage_api(tmp_path: Path) -> None:
+    graph = _sample_graph()
+    out = tmp_path / "out.csv"
+    export_csv(graph, out)
+    # storage API만으로 export -> import round-trip이 가능해야 한다.
+    reloaded = import_csv(out)
     assert set(reloaded.query()) == set(graph.query())

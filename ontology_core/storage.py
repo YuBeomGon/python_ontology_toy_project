@@ -9,10 +9,16 @@ from collections.abc import Iterable
 from pathlib import Path
 
 from ontology_core.graph import OntologyGraph
+from ontology_core.loader import load_facts
 from ontology_core.model import Fact
 
 # loader.load_facts와 동일한 컬럼 계약. 'object'는 Fact.object 필드에 대응한다.
 CSV_FIELDNAMES = ["subject", "predicate", "object", "object_type", "source"]
+
+
+def import_csv(path: str | Path) -> OntologyGraph:
+    # storage API에서 CSV import를 노출하는 wrapper. 파싱 구현은 loader.load_facts 한 곳에 둔다.
+    return load_facts(path)
 
 
 def export_csv(graph: OntologyGraph, path: str | Path) -> None:
