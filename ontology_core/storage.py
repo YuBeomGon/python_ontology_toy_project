@@ -5,6 +5,7 @@ CSV는 loader.load_facts가 읽는 subject,predicate,object,object_type,source �
 """
 
 import csv
+import json
 from collections.abc import Iterable
 from pathlib import Path
 
@@ -37,6 +38,14 @@ def export_csv(graph: OntologyGraph, path: str | Path) -> None:
                     "source": fact.source or "",
                 }
             )
+
+
+def export_jsonl(graph: OntologyGraph, path: str | Path) -> None:
+    # fact 1건당 JSON object 한 줄(JSONL). CSV_FIELDNAMES는 Fact 속성명과 동일하다.
+    with Path(path).open("w", encoding="utf-8") as stream:
+        for fact in _sorted_facts(graph.query()):
+            record = {name: getattr(fact, name) for name in CSV_FIELDNAMES}
+            stream.write(json.dumps(record, ensure_ascii=False) + "\n")
 
 
 def _sorted_facts(facts: Iterable[Fact]) -> list[Fact]:

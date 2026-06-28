@@ -1,19 +1,13 @@
 """
 tests/test_acceptance.py
 docs/SSOT.md 10절 완료기준을 pytest로 표현한 진척 스코어보드.
-미구현 기준은 xfail로 등록해 빌드를 green으로 유지하고,
-루프(/next-wbs)가 구현하면 해당 @XFAIL 마커를 제거해 실제 게이트로 승격한다.
+v0.1 query/storage 기준까지 모두 실제 게이트로 승격되어 더 이상 xfail이 없다.
+새 완료기준이 추가되면 미구현 동안 pytest.mark.xfail로 등록했다가 구현 후 마커를 제거한다.
 """
 
 from pathlib import Path
 
-import pytest
-
 DATA_DIR = Path(__file__).resolve().parents[1] / "data"
-
-XFAIL = pytest.mark.xfail(
-    reason="ontology_core 미구현 - 루프가 구현하며 xfail 제거", strict=False
-)
 
 
 def test_package_imports() -> None:
@@ -135,7 +129,6 @@ def test_csv_export_roundtrip(tmp_path: Path) -> None:
     assert len(reloaded.query()) == len(graph.query())
 
 
-@XFAIL
 def test_jsonl_export(tmp_path: Path) -> None:
     from ontology_core.loader import load_facts
     from ontology_core.storage import export_jsonl
