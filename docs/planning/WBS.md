@@ -224,7 +224,7 @@ python_ontology_toy_project/
 | WBS-8.4 | sensor context helper 구현 | `ontology_core/query.py` | WBS-8.1, WBS-8.2 | `T_A01_REACTOR_A01`의 sensor type, equipment, variable, unit, parents를 반환한다. | Done |
 | WBS-8.5 | equipment sensors helper 구현 | `ontology_core/query.py` | WBS-7.3 | `Reactor_A01`의 온도/압력/유량/진동 센서를 반환한다. | Done |
 | WBS-8.6 | explain path 구현 | `ontology_core/explain.py` | WBS-8.2 | sensor 또는 equipment에서 factory까지 readable path를 반환한다. | Done |
-| WBS-8.7 | query unit test 작성 | `tests/test_query.py` | WBS-8.4 | 문서의 추천 query 예시와 결과가 일치한다. | Planned |
+| WBS-8.7 | query unit test 작성 | `tests/test_query.py` | WBS-8.4 | 문서의 추천 query 예시와 결과가 일치한다. | Done |
 
 ### WBS-9. Storage
 
