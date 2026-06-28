@@ -219,7 +219,7 @@ python_ontology_toy_project/
 | ID | 작업 | 산출물 | 의존성 | 완료 기준 | 상태 |
 | --- | --- | --- | --- | --- | --- |
 | WBS-8.1 | type query helper 구현 | `ontology_core/query.py` | WBS-3.2 | `get_types(entity_id)`가 type set을 반환한다. | Done |
-| WBS-8.2 | parent traversal 구현 | `ontology_core/query.py` | WBS-3.2 | `get_all_parents(entity_id, relation="partOf")`가 상위 경로를 반환한다. | Planned |
+| WBS-8.2 | parent traversal 구현 | `ontology_core/query.py` | WBS-3.2 | `get_all_parents(entity_id, relation="partOf")`가 상위 경로를 반환한다. | Done |
 | WBS-8.3 | child traversal 구현 | `ontology_core/query.py` | WBS-3.2 | `get_all_children(entity_id, relation="partOf")`가 하위 노드를 반환한다. | Planned |
 | WBS-8.4 | sensor context helper 구현 | `ontology_core/query.py` | WBS-8.1, WBS-8.2 | `T_A01_REACTOR_A01`의 sensor type, equipment, variable, unit, parents를 반환한다. | Planned |
 | WBS-8.5 | equipment sensors helper 구현 | `ontology_core/query.py` | WBS-7.3 | `Reactor_A01`의 온도/압력/유량/진동 센서를 반환한다. | Planned |
