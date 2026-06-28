@@ -20,13 +20,38 @@ def get_all_parents(
     entity_id: str,
     relation: str = DEFAULT_HIERARCHY_RELATION,
 ) -> set[str]:
-    # relation edge를 따라 도달 가능한 모든 상위 노드(자기 자신 제외, cycle 안전).
-    parents: set[str] = set()
-    stack: list[str] = list(graph.objects(entity_id, relation))
+    # relation edge를 정방향(subject->object)으로 따라 도달 가능한 모든 상위 노드.
+    return _reachable(graph, entity_id, relation, upward=True)
+
+
+def get_all_children(
+    graph: OntologyGraph,
+    entity_id: str,
+    relation: str = DEFAULT_HIERARCHY_RELATION,
+) -> set[str]:
+    # relation edge를 역방향(object->subject)으로 따라 도달 가능한 모든 하위 노드.
+    return _reachable(graph, entity_id, relation, upward=False)
+
+
+def _reachable(
+    graph: OntologyGraph,
+    start: str,
+    relation: str,
+    upward: bool,
+) -> set[str]:
+    # relation을 따라 1 hop 이상 도달 가능한 노드(자기 자신 제외, cycle 안전).
+    # upward=True면 상위(objects), False면 하위(subjects) 방향으로 탐색한다.
+    step = (
+        (lambda node: graph.objects(node, relation))
+        if upward
+        else (lambda node: graph.subjects(relation, node))
+    )
+    result: set[str] = set()
+    stack: list[str] = list(step(start))
     while stack:
         node = stack.pop()
-        if node in parents or node == entity_id:
+        if node in result or node == start:
             continue
-        parents.add(node)
-        stack.extend(graph.objects(node, relation))
-    return parents
+        result.add(node)
+        stack.extend(step(node))
+    return result

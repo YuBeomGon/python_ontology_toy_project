@@ -4,7 +4,7 @@ query helper 단위 테스트 (WBS-8).
 """
 
 from ontology_core.graph import OntologyGraph
-from ontology_core.query import get_all_parents, get_types
+from ontology_core.query import get_all_children, get_all_parents, get_types
 
 
 def test_get_types() -> None:
@@ -23,3 +23,12 @@ def test_get_all_parents() -> None:
     graph.add_fact("Line", "partOf", "Factory")
     assert get_all_parents(graph, "Pump") == {"Unit", "Line", "Factory"}
     assert get_all_parents(graph, "Factory") == set()
+
+
+def test_get_all_children() -> None:
+    graph = OntologyGraph()
+    graph.add_fact("Pump", "partOf", "Unit")
+    graph.add_fact("Unit", "partOf", "Line")
+    graph.add_fact("Line", "partOf", "Factory")
+    assert get_all_children(graph, "Factory") == {"Line", "Unit", "Pump"}
+    assert get_all_children(graph, "Pump") == set()
