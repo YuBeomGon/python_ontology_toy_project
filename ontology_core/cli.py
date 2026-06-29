@@ -7,7 +7,10 @@ infer/query-sensor 서브커맨드는 후속 작업에서 추가한다.
 
 import argparse
 
+from ontology_core.graph import OntologyGraph
 from ontology_core.loader import load_facts, load_schema
+from ontology_core.reasoner import infer
+from ontology_core.storage import export_csv
 from ontology_core.validator import validate
 
 
@@ -18,6 +21,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     subparsers = parser.add_subparsers(dest="command", metavar="command")
     _add_validate_command(subparsers)
+    _add_infer_command(subparsers)
     return parser
 
 
@@ -49,6 +53,26 @@ def _cmd_validate(args: argparse.Namespace) -> int:
         print(f"{issue.severity} {issue.code}: {issue.message}")
     print(f"errors={len(errors)} warnings={len(issues) - len(errors)}")
     return 1 if errors else 0
+
+
+def _add_infer_command(subparsers: argparse._SubParsersAction) -> None:
+    cmd = subparsers.add_parser("infer", help="추론된 triple을 CSV로 생성한다")
+    cmd.add_argument("--schema", required=True, help="YAML schema 경로")
+    cmd.add_argument("--facts", required=True, help="CSV facts 경로")
+    cmd.add_argument("--out", required=True, help="추론 결과를 저장할 CSV 경로")
+    cmd.set_defaults(func=_cmd_infer)
+
+
+def _cmd_infer(args: argparse.Namespace) -> int:
+    # schema+facts로 추론한 새 fact만 모아 --out CSV로 저장한다(원본 fact는 포함하지 않는다).
+    schema = load_schema(args.schema)
+    graph = load_facts(args.facts)
+    inferred_facts = infer(graph, schema)
+    inferred_graph = OntologyGraph()
+    inferred_graph.add_facts(inferred_facts)
+    export_csv(inferred_graph, args.out)
+    print(f"inferred={len(inferred_facts)} out={args.out}")
+    return 0
 
 
 if __name__ == "__main__":

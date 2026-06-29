@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from ontology_core import cli
+from ontology_core.loader import load_facts
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "data"
 SCHEMA = DATA_DIR / "factory_schema.yaml"
@@ -45,3 +46,16 @@ def test_validate_command_bad_data_reports_issues(capsys) -> None:
     # 오류가 있으면 nonzero exit code로 알리고 issue를 출력한다.
     assert code != 0
     assert "error" in out.lower()
+
+
+def test_infer_command_writes_inferred_csv(tmp_path: Path) -> None:
+    out = tmp_path / "inferred.csv"
+    code = cli.main(
+        ["infer", "--schema", str(SCHEMA), "--facts", str(GOOD_FACTS), "--out", str(out)]
+    )
+    assert code == 0
+    assert out.exists()
+    # inferred CSV를 다시 로딩하면 transitive/inverse 추론 fact가 들어 있어야 한다.
+    inferred = load_facts(out)
+    assert inferred.has_fact("Reactor_A01", "partOf", "Factory_01")
+    assert inferred.has_fact("Reactor_A01", "hasSensor", "T_A01_REACTOR_A01")
