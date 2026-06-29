@@ -268,7 +268,7 @@ python_ontology_toy_project/
 | WBS-12.4 | data 문서 갱신 | `docs/data/factory_sample_data.md` | WBS-12.1 | schema/triples/bad triples 설명이 실제 데이터와 일치한다. | Done |
 | WBS-12.5 | planning 문서 상태 갱신 | `docs/planning/WBS.md` | WBS-11.6 | 완료된 작업의 상태가 Done으로 갱신된다. | Done |
 | WBS-12.6 | 작업 원칙 문서 동기화 | `AGENTS.md` | WBS-12.1 | `AGENTS.md`가 `README.md` 색인과 `docs/SSOT.md` 정본 정책을 따르며, 실제 테스트/문서 완료 기준과 충돌하지 않는다. | Done |
-| WBS-12.7 | v0.1 완료 판정 | release checklist | WBS-12.6 | 스펙 요구사항 1-8 충족과 optional CLI 구현 여부가 명시된다. | Planned |
+| WBS-12.7 | v0.1 완료 판정 | release checklist | WBS-12.6 | 스펙 요구사항 1-8 충족과 optional CLI 구현 여부가 명시된다. | Done |
 
 ## 6. 주요 의존성 흐름
 
@@ -290,27 +290,45 @@ WBS-0 문서 거버넌스
 
 ## 7. v0.1 완료 체크리스트
 
-- [ ] `ontology_core` 패키지를 import할 수 있다.
-- [ ] `data/factory_schema.yaml`을 로딩할 수 있다.
-- [ ] `data/factory_triples.csv` 1,242개 fact를 로딩할 수 있다.
-- [ ] `data/bad_triples.csv` 20개 fact를 로딩할 수 있다.
-- [ ] 정상 데이터 validation error가 0이다.
-- [ ] bad 데이터에서 의도 오류 5종을 검출한다.
-- [ ] subclass type inference가 동작한다.
-- [ ] inverse relation materialization이 동작한다.
-- [ ] transitive relation closure가 동작한다.
-- [ ] symmetric relation materialization이 동작한다.
-- [ ] `get_sensor_context("T_A01_REACTOR_A01")`가 문서 예시 수준의 context를 반환한다.
-- [ ] `get_equipment_sensors("Reactor_A01")`가 설비 센서를 반환한다.
-- [ ] CSV export 후 reload가 가능하다.
-- [ ] JSONL export가 가능하다.
-- [ ] CLI `validate`, `infer`, `query-sensor`가 동작한다.
-- [ ] examples가 실행된다.
-- [ ] `python -m pytest`가 통과한다.
-- [ ] `ruff check .`가 통과한다.
-- [ ] README와 docs가 실제 코드와 일치한다.
-- [ ] `AGENTS.md`가 작업 원칙, 문서 정본, 테스트 완료 기준과 일치한다.
-- [ ] v0.1 비범위가 문서에 명시되어 있다.
+- [x] `ontology_core` 패키지를 import할 수 있다.
+- [x] `data/factory_schema.yaml`을 로딩할 수 있다.
+- [x] `data/factory_triples.csv` 1,242개 fact를 로딩할 수 있다.
+- [x] `data/bad_triples.csv` 20개 fact를 로딩할 수 있다.
+- [x] 정상 데이터 validation error가 0이다.
+- [x] bad 데이터에서 의도 오류 5종을 검출한다.
+- [x] subclass type inference가 동작한다.
+- [x] inverse relation materialization이 동작한다.
+- [x] transitive relation closure가 동작한다.
+- [x] symmetric relation materialization이 동작한다.
+- [x] `get_sensor_context(graph, "T_A01_REACTOR_A01")`가 문서 예시 수준의 context를 반환한다.
+- [x] `get_equipment_sensors(graph, "Reactor_A01")`가 설비 센서를 반환한다.
+- [x] CSV export 후 reload가 가능하다.
+- [x] JSONL export가 가능하다.
+- [x] CLI `validate`, `infer`, `query-sensor`가 동작한다.
+- [x] examples가 실행된다.
+- [x] `python -m pytest`가 통과한다.
+- [x] `ruff check .`가 통과한다.
+- [x] README와 docs가 실제 코드와 일치한다.
+- [x] `AGENTS.md`가 작업 원칙, 문서 정본, 테스트 완료 기준과 일치한다.
+- [x] v0.1 비범위가 문서에 명시되어 있다.
+
+## 7.1 v0.1 릴리스 판정 (WBS-12.7)
+
+`specs/codex_task_prompt.md` 요구사항 1-9 충족 현황(최종 검증: `bash scripts/verify.sh` → 100 passed, ruff OK):
+
+| # | 요구사항 | 충족 근거 |
+| --- | --- | --- |
+| 1 | DTO (`ClassDef`/`RelationDef`/`Fact`/`ValidationIssue`) | `ontology_core/model.py`, `tests/test_model.py` |
+| 2 | `OntologyGraph` (add_fact/query/objects/subjects/has_fact) | `graph.py`, `tests/test_graph.py` |
+| 3 | `SchemaRegistry` (lookup/superclass closure/subclass check) | `schema.py`, `tests/test_schema.py` |
+| 4 | YAML schema loader / CSV fact loader | `loader.py`, `tests/test_loader.py` |
+| 5 | Validator (unknown relation/class, domain/range, required, enum, compatibility) | `validator.py`, `tests/test_validator.py` |
+| 6 | Reasoner (subclass/inverse/transitive/symmetric) | `reasoner.py`, `tests/test_reasoner.py` |
+| 7 | Query helpers (sensor_context/equipment_sensors/all_parents/all_children) | `query.py`, `tests/test_query.py` |
+| 8 | Pytest (normal + bad 데이터) | `tests/test_acceptance.py`, `tests/test_smoke.py` 등 100 tests |
+| 9 | optional CLI (`validate`/`infer`/`query-sensor`) | **구현됨** — `cli.py`, `tests/test_cli.py` |
+
+판정: 요구사항 1-8 전부 충족, optional CLI(9) 구현 완료. **v0.1 DONE.**
 
 ## 8. 후속 백로그
 
