@@ -51,9 +51,9 @@
 
 ## 5. 포맷과 린트
 
-- 포맷/린트는 프로젝트 설정을 따릅니다.
-- 가능하면 `pre-commit`, `ruff`, `black` 같은 도구로 일관성을 유지합니다.
-- 추가 규칙은 `pyproject.toml`, `.pre-commit-config.yaml`에서만 조정합니다.
+- 포맷/린트는 프로젝트 설정(`pyproject.toml`의 `[tool.ruff]`)을 따릅니다.
+- 단일 검증 게이트는 `bash scripts/verify.sh`입니다(= `python3 -m pytest -q && ruff check .`).
+- 린트/테스트 규칙은 `pyproject.toml`에서만 조정합니다.
 - Python 파일 최상단에는 아래 형식의 모듈 헤더를 둡니다.
 
 ```python
