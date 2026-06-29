@@ -14,4 +14,14 @@ python examples/load_factory.py
 
 ## query_sensor_context.py
 
-(WBS-10.6에서 추가 예정) 센서 context 조회 예제.
+inference를 적용한 graph 위에서 canonical 센서의 context를 조회해 출력합니다.
+
+```bash
+python examples/query_sensor_context.py
+# sensor=T_A01_REACTOR_A01
+# types: Asset, Sensor, TemperatureSensor, Thing
+# equipment: Reactor_A01
+# variable: Reactor_A01_Temperature
+# unit: Celsius
+# parents: Factory_01, Line_A, Unit_A_Reaction
+```
