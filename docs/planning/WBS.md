@@ -256,7 +256,7 @@ python_ontology_toy_project/
 | WBS-11.3 | bad 데이터 검증 기준 고정 | `tests/test_validator.py` | WBS-6.9 | bad triples의 의도 오류 5종이 검출된다. | Done |
 | WBS-11.4 | 전체 pytest 실행 | 테스트 실행 결과 | WBS-11.1 | `python -m pytest`가 통과한다. | Done |
 | WBS-11.5 | lint 실행 | lint 실행 결과 | WBS-1.1 | `ruff check .`가 통과한다. | Done |
-| WBS-11.6 | CLI smoke 실행 | 실행 로그 | WBS-10.7 | validate, infer, query-sensor 명령이 문서 예시대로 동작한다. | Planned |
+| WBS-11.6 | CLI smoke 실행 | 실행 로그 | WBS-10.7 | validate, infer, query-sensor 명령이 문서 예시대로 동작한다. | Done |
 
 ### WBS-12. 문서 동기화와 종료
 
