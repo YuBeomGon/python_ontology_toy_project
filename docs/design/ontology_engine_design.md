@@ -31,7 +31,7 @@ RDF serializer 전체 구현
 ontology_core/
   __init__.py
   model.py          # dataclass: ClassDef, RelationDef, Fact, Constraint, ValidationIssue
-  graph.py          # OntologyGraph: add/query/remove/neighbors
+  graph.py          # OntologyGraph: add_fact(s)/query/objects/subjects/has_fact/remove_fact
   schema.py         # Schema registry and lookup
   loader.py         # CSV/YAML loader
   validator.py      # validation engine
@@ -451,23 +451,31 @@ g.query(subject="T101", predicate="observes")
 
 ### 8.2 High-level helper
 
+helper는 모두 `graph`를 첫 인자로 받습니다.
+
 ```python
 def get_sensor_context(graph, sensor_id):
     equipment = graph.objects(sensor_id, "installedOn")
     variable = graph.objects(sensor_id, "observes")
     unit = graph.objects(sensor_id, "hasUnit")
-    line = traverse_part_of(equipment)
-    return {...}
+    parents = set().union(*(get_all_parents(graph, e) for e in equipment))
+    return {"types": ..., "equipment": equipment, "variable": variable,
+            "unit": unit, "parents": parents}
 ```
 
-추천 helper:
+v0.1에 구현된 helper(`ontology_core.query`):
 
 ```text
-get_types(entity_id)
-get_sensor_context(sensor_id)
-get_equipment_sensors(equipment_id)
-get_all_parents(entity_id, relation='partOf')
-get_all_children(entity_id, relation='partOf')
+get_types(graph, entity_id)
+get_sensor_context(graph, sensor_id)
+get_equipment_sensors(graph, equipment_id)
+get_all_parents(graph, entity_id, relation='partOf')
+get_all_children(graph, entity_id, relation='partOf')
+```
+
+후속 backlog helper(v0.1 비범위):
+
+```text
 get_related_fault_modes(sensor_id)
 find_sensors_by_variable_type(variable_class)
 find_equipment_by_line(line_id)
@@ -478,7 +486,7 @@ find_equipment_by_line(line_id)
 나중에 LLM과 붙일 때는 explain이 중요합니다.
 
 ```python
-explain_path("T_A01_REACTOR_A01", "Factory_01", relation="partOf")
+explain_path(graph, "T_A01_REACTOR_A01", "Factory_01", relation="partOf")
 ```
 
 예상 출력:
