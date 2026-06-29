@@ -133,27 +133,50 @@ ruff check .
 
 ## 9. API 기준
 
-초기 공개 API는 다음 항목을 포함합니다.
+v0.1 공개 API는 다음과 같습니다. query/explain/storage helper는 `graph`를 첫 인자로 받습니다.
+상세 설명은 `docs/design/ontology_engine_design.md`를 따릅니다.
 
-- `ClassDef`
-- `RelationDef`
-- `Fact`
-- `ValidationIssue`
-- `OntologyGraph.add_fact`
-- `OntologyGraph.query`
-- `OntologyGraph.objects`
-- `OntologyGraph.subjects`
-- `OntologyGraph.has_fact`
-- `SchemaRegistry.is_subclass_of`
-- `SchemaRegistry.get_all_superclasses`
-- YAML schema loader
-- CSV fact loader
-- validator entrypoint
-- reasoner entrypoint
-- `get_sensor_context`
-- `get_equipment_sensors`
-- `get_all_parents`
-- `get_all_children`
+### DTO (`ontology_core.model`)
+
+- `ClassDef`, `RelationDef`, `Fact`, `ValidationIssue` (frozen dataclass)
+
+### Graph (`ontology_core.graph`)
+
+- `OntologyGraph.add_fact`, `.add_facts`, `.query`, `.objects`, `.subjects`, `.has_fact`, `.remove_fact`
+
+### Schema (`ontology_core.schema`)
+
+- `SchemaRegistry.is_subclass_of`, `.get_all_superclasses`
+
+### Loader (`ontology_core.loader`)
+
+- `load_schema(path) -> SchemaRegistry`
+- `load_facts(path) -> OntologyGraph`
+
+### Validator / Reasoner
+
+- `validate(graph, schema) -> list[ValidationIssue]`
+- `infer(graph, schema) -> list[Fact]`
+
+### Query (`ontology_core.query`)
+
+- `get_types(graph, entity_id) -> set[str]`
+- `get_all_parents(graph, entity_id, relation="partOf") -> set[str]`
+- `get_all_children(graph, entity_id, relation="partOf") -> set[str]`
+- `get_sensor_context(graph, sensor_id) -> dict[str, set[str]]` (types/equipment/variable/unit/parents)
+- `get_equipment_sensors(graph, equipment_id) -> set[str]`
+
+### Explain (`ontology_core.explain`)
+
+- `explain_path(graph, start, target, relation="partOf") -> list[str]`
+
+### Storage (`ontology_core.storage`)
+
+- `export_csv(graph, path)`, `export_jsonl(graph, path)`, `import_csv(path) -> OntologyGraph`
+
+### CLI (`ontology_core.cli`)
+
+- `python -m ontology_core.cli {validate,infer,query-sensor}` (사용법은 design 10장)
 
 ## 10. 완료 기준
 
