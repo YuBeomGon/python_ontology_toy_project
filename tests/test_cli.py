@@ -59,3 +59,16 @@ def test_infer_command_writes_inferred_csv(tmp_path: Path) -> None:
     inferred = load_facts(out)
     assert inferred.has_fact("Reactor_A01", "partOf", "Factory_01")
     assert inferred.has_fact("Reactor_A01", "hasSensor", "T_A01_REACTOR_A01")
+
+
+def test_query_sensor_command_prints_context(capsys) -> None:
+    code = cli.main(
+        ["query-sensor", "--schema", str(SCHEMA), "--facts", str(GOOD_FACTS),
+         "--sensor", "T_A01_REACTOR_A01"]
+    )
+    out = capsys.readouterr().out
+    assert code == 0
+    # 센서 context의 핵심 요소(설치 설비/관측 변수/단위)가 출력에 나타나야 한다.
+    assert "Reactor_A01" in out
+    assert "Reactor_A01_Temperature" in out
+    assert "Celsius" in out

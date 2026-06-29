@@ -9,9 +9,13 @@ import argparse
 
 from ontology_core.graph import OntologyGraph
 from ontology_core.loader import load_facts, load_schema
+from ontology_core.query import get_sensor_context
 from ontology_core.reasoner import infer
 from ontology_core.storage import export_csv
 from ontology_core.validator import validate
+
+# query-sensor가 출력하는 context 항목 순서(get_sensor_context의 key와 일치).
+_SENSOR_CONTEXT_FIELDS = ("types", "equipment", "variable", "unit", "parents")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -22,6 +26,7 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command", metavar="command")
     _add_validate_command(subparsers)
     _add_infer_command(subparsers)
+    _add_query_sensor_command(subparsers)
     return parser
 
 
@@ -72,6 +77,26 @@ def _cmd_infer(args: argparse.Namespace) -> int:
     inferred_graph.add_facts(inferred_facts)
     export_csv(inferred_graph, args.out)
     print(f"inferred={len(inferred_facts)} out={args.out}")
+    return 0
+
+
+def _add_query_sensor_command(subparsers: argparse._SubParsersAction) -> None:
+    cmd = subparsers.add_parser("query-sensor", help="센서의 context를 출력한다")
+    cmd.add_argument("--schema", required=True, help="YAML schema 경로")
+    cmd.add_argument("--facts", required=True, help="CSV facts 경로")
+    cmd.add_argument("--sensor", required=True, help="조회할 sensor id")
+    cmd.set_defaults(func=_cmd_query_sensor)
+
+
+def _cmd_query_sensor(args: argparse.Namespace) -> int:
+    # inference를 적용한 graph 위에서 sensor context를 조회해 항목별로 출력한다.
+    schema = load_schema(args.schema)
+    graph = load_facts(args.facts)
+    graph.add_facts(infer(graph, schema))
+    context = get_sensor_context(graph, args.sensor)
+    print(f"sensor={args.sensor}")
+    for field in _SENSOR_CONTEXT_FIELDS:
+        print(f"{field}: {', '.join(sorted(context[field]))}")
     return 0
 
 
