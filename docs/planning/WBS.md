@@ -262,11 +262,11 @@ python_ontology_toy_project/
 
 | ID | 작업 | 산출물 | 의존성 | 완료 기준 | 상태 |
 | --- | --- | --- | --- | --- | --- |
-| WBS-12.1 | `docs/SSOT.md` 구현 내용 반영 | `docs/SSOT.md` | WBS-11.4 | 실제 코드 시그니처, 실행 흐름, 완료 기준이 정본 문서와 일치한다. | Planned |
+| WBS-12.1 | `docs/SSOT.md` 구현 내용 반영 | `docs/SSOT.md` | WBS-11.4 | 실제 코드 시그니처, 실행 흐름, 완료 기준이 정본 문서와 일치한다. | Done |
 | WBS-12.2 | README 갱신 | `README.md` | WBS-12.1 | README는 프로젝트 소개, 빠른 시작, 문서 색인만 포함한다. | Done |
 | WBS-12.3 | design 문서 갱신 | `docs/design/ontology_engine_design.md` | WBS-12.1 | 구현 결과와 충돌하는 설계 설명이 없다. | Done |
 | WBS-12.4 | data 문서 갱신 | `docs/data/factory_sample_data.md` | WBS-12.1 | schema/triples/bad triples 설명이 실제 데이터와 일치한다. | Done |
-| WBS-12.5 | planning 문서 상태 갱신 | `docs/planning/WBS.md` | WBS-11.6 | 완료된 작업의 상태가 Done으로 갱신된다. | Planned |
+| WBS-12.5 | planning 문서 상태 갱신 | `docs/planning/WBS.md` | WBS-11.6 | 완료된 작업의 상태가 Done으로 갱신된다. | Done |
 | WBS-12.6 | 작업 원칙 문서 동기화 | `AGENTS.md` | WBS-12.1 | `AGENTS.md`가 `README.md` 색인과 `docs/SSOT.md` 정본 정책을 따르며, 실제 테스트/문서 완료 기준과 충돌하지 않는다. | Planned |
 | WBS-12.7 | v0.1 완료 판정 | release checklist | WBS-12.6 | 스펙 요구사항 1-8 충족과 optional CLI 구현 여부가 명시된다. | Planned |
 
