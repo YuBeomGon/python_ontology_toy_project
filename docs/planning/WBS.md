@@ -245,7 +245,7 @@ python_ontology_toy_project/
 | WBS-10.4 | `query-sensor` command 구현 | `ontology_core/cli.py` | WBS-8.4 | `T_A01_REACTOR_A01` context를 출력한다. | Done |
 | WBS-10.5 | factory load example 작성 | `examples/load_factory.py` | WBS-5.1, WBS-5.2 | schema와 facts를 로딩하는 예제가 실행된다. | Done |
 | WBS-10.6 | sensor query example 작성 | `examples/query_sensor_context.py` | WBS-8.4 | 센서 context 조회 예제가 실행된다. | Done |
-| WBS-10.7 | CLI test 작성 | `tests/test_cli.py` | WBS-10.2 | validate, infer, query-sensor smoke 테스트가 통과한다. | Planned |
+| WBS-10.7 | CLI test 작성 | `tests/test_cli.py` | WBS-10.2 | validate, infer, query-sensor smoke 테스트가 통과한다. | Done |
 
 ### WBS-11. 통합 테스트와 품질 게이트
 
